@@ -1,0 +1,207 @@
+{
+  "name": "cutlyn",
+  "productName": "Cutlyn",
+  "version": "1.0.0",
+  "description": "Free desktop video editor for beat-synced fan edits",
+  "main": "electron/main.cjs",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "start": "vite build && electron .",
+    "dist": "vite build && electron-builder --mac dmg --arm64 -c.directories.output=release-next",
+    "speech": "swiftc -sdk /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk -O -target arm64-apple-macos13 native/cwspeech.swift -o build/bin/cwspeech -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker native/cwspeech-Info.plist",
+    "dist:win": "vite build && electron-builder --win nsis --x64 -c.directories.output=release-win",
+    "tools": "node scripts/fetch-tools.cjs"
+  },
+  "build": {
+    "appId": "app.cutlyn.editor",
+    "productName": "Cutlyn",
+    "files": [
+      "dist/index.html",
+      "dist/assets/**",
+      "electron/**",
+      "package.json",
+      "build/icon.png",
+      "!node_modules/ffprobe-static/bin/linux/**",
+      "!node_modules/onnxruntime-node/bin/napi-v*/linux/**"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**",
+      "node_modules/ffprobe-static/**",
+      "node_modules/onnxruntime-node/bin/**"
+    ],
+    "mac": {
+      "category": "public.app-category.video",
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.icns",
+      "identity": null,
+      "extendInfo": {
+        "NSSpeechRecognitionUsageDescription": "Cutlyn turns the speech and singing in your clips into captions. It runs on this Mac."
+      },
+      "files": [
+        "dist/index.html",
+        "dist/assets/**",
+        "electron/**",
+        "package.json",
+        "build/icon.png",
+        "!node_modules/ffprobe-static/bin/linux/**",
+        "!node_modules/onnxruntime-node/bin/napi-v*/linux/**",
+        "!node_modules/ffprobe-static/bin/win32/**",
+        "!node_modules/ffprobe-static/bin/darwin/x64/**",
+        "!node_modules/onnxruntime-node/bin/napi-v*/win32/**",
+        "!node_modules/onnxruntime-node/bin/napi-v*/darwin/x64/**"
+      ],
+      "extraResources": [
+        {
+          "from": "models",
+          "to": "models",
+          "filter": [
+            "*.onnx"
+          ]
+        },
+        {
+          "from": "bin/yt-dlp-mac",
+          "to": "yt-dlp-mac",
+          "filter": [
+            "**/*"
+          ]
+        },
+        {
+          "from": "build/bin",
+          "to": "bin",
+          "filter": [
+            "cwspeech"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Cutlyn",
+      "background": "build/dmg-bg.png",
+      "window": {
+        "width": 600,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 160,
+          "y": 190
+        },
+        {
+          "x": 440,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "artifactName": "Cutlyn-mac-arm64.${ext}"
+    },
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "files": [
+        "dist/index.html",
+        "dist/assets/**",
+        "electron/**",
+        "package.json",
+        "build/icon.png",
+        "!node_modules/ffprobe-static/bin/linux/**",
+        "!node_modules/onnxruntime-node/bin/napi-v*/linux/**",
+        "!node_modules/ffmpeg-static/ffmpeg",
+        "!node_modules/ffprobe-static/bin/**",
+        "!node_modules/onnxruntime-node/bin/napi-v*/darwin/**",
+        "!node_modules/onnxruntime-node/bin/napi-v*/win32/arm64/**"
+      ],
+      "extraResources": [
+        {
+          "from": "models",
+          "to": "models",
+          "filter": [
+            "*.onnx"
+          ]
+        },
+        {
+          "from": "vendor-win/win/models",
+          "to": "models",
+          "filter": [
+            "ggml-base.bin"
+          ]
+        },
+        {
+          "from": "vendor-win/win/bin",
+          "to": "bin",
+          "filter": [
+            "ffmpeg.exe",
+            "ffprobe.exe",
+            "yt-dlp.exe",
+            "vc_redist.x64.exe",
+            "ffmpeg-LICENSE.txt"
+          ]
+        },
+        {
+          "from": "vendor-win/win/whisper",
+          "to": "whisper",
+          "filter": [
+            "*.exe",
+            "*.dll"
+          ]
+        }
+      ],
+      "artifactName": "Cutlyn-Setup-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Cutlyn",
+      "include": "build/installer.nsh",
+      "uninstallDisplayName": "Cutlyn"
+    },
+    "publish": null
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "onnxruntime-node": "^1.31.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "lucide-react": "^1.86.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "zustand": "^5.1.0"
+  },
+  "allowScripts": {
+    "electron@45.6.0": true,
+    "ffmpeg-static@5.3.0": true
+  },
+  "author": "Cutlyn",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cutlyn/cutlyn"
+  },
+  "license": "GPL-3.0-or-later"
+}

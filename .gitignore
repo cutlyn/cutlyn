@@ -1,0 +1,14 @@
+# installed packages and build output
+node_modules/
+dist/
+release/
+release-*/
+# big tools and AI models: fetched by `npm run tools` (too large for git)
+models/*.onnx
+bin/yt-dlp-mac/
+vendor-win/
+build/bin/
+# system junk
+.DS_Store
+Thumbs.db
+*.log
