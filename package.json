@@ -173,7 +173,8 @@
       "include": "build/installer.nsh",
       "uninstallDisplayName": "Cutlyn"
     },
-    "publish": null
+    "publish": null,
+    "afterSign": "build/adhoc-sign.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
