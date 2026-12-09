@@ -59,14 +59,17 @@ projects use Marvel footage); use the code-drawn mock or neutral screenshots.
 - electron-builder gotcha: a platform's `files` list REPLACES the top-level one, so `win.files`/`mac.files` repeat
   the base includes. If an installer suddenly balloons in size, that's why.
 
-## Open issue (start here on the PC)
-**Fixed in the code, not released yet:** link import (video downloader) failed on Windows (fixed 2026-12-09).
+## Recently fixed (2026-12-09)
+**Link import (video downloader) failed on Windows. Fixed and shipped.**
 The video downloaded, but yt-dlp printed the saved path in the old Windows console code page, dropping the "：" and "｜"
 it puts in file names in place of : and |. The printed path then didn't match the real file ("file is missing").
 Fix: `--encoding utf-8` on every yt-dlp call in `electron/ytdl.cjs`, and stdout read as UTF-8.
 The same commit gives Auto Captions its own shortcut (⌥⌘T / Ctrl+Alt+T; ⌥⌘C is Copy Effects), makes Ctrl+click add to
 the timeline selection on Windows, and stops a `\` in an export name from picking a different folder.
-Still to do: release a new version (ask the user first) so the public Windows download gets the fix.
+Shipped: at the user's request the version stayed 1.0.0. `Cutlyn-Setup-x64.exe` on the v1.0.0 release was replaced
+with a build of commit caa7fe1 (so installed copies get no update notice). The `v1.0.0` tag and the Mac `.dmg` were left
+as they were; the next Mac build picks up the captions shortcut change.
+Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg.exe` (added), or the installer grows ~22 MB.
 
 ## Testing
 - Self-tests: `CUTLYN_SELFTEST=<path to a test module>` (exports `async (win, app) => {}`) and
