@@ -48,7 +48,10 @@ function registerLinkIpc({ ipcMain, app, getWin, ffmpeg, ffprobe }) {
     return d;
   };
   const env = () => ({ ...process.env, ELECTRON_RUN_AS_NODE: "1", PYTHONIOENCODING: "utf-8" });
-  const base = () => ["--no-playlist", "--no-colors", "--js-runtimes", `node:${process.execPath}`, "--ffmpeg-location", toolsDir()];
+  // --encoding utf-8: on Windows yt-dlp otherwise prints in the old console code page and drops characters such as
+  // "：" and "｜" (which it puts in file names in place of : and |), so the printed file path didn't match the real file.
+  const ENC = ["--encoding", "utf-8"];
+  const base = () => ["--no-playlist", "--no-colors", ...ENC, "--js-runtimes", `node:${process.execPath}`, "--ffmpeg-location", toolsDir()];
 
   const cleanError = (text) => {
     const lines = text.split("\n").filter((l) => /ERROR/.test(l));
@@ -58,7 +61,7 @@ function registerLinkIpc({ ipcMain, app, getWin, ffmpeg, ffprobe }) {
     if (/Video unavailable|has been removed|not available/i.test(e)) return "That video isn't available";
     if (/Sign in to confirm you.re not a bot/i.test(e)) return "YouTube is asking for a sign-in check right now. Try again in a little while";
     if (/Unable to download|getaddrinfo|timed out|Connection|network/i.test(e)) return "Couldn't reach the site. Check your internet connection";
-    if (/No space left|ENOSPC/i.test(e)) return "Your Mac is out of disk space. Free some space and try again";
+    if (/No space left|ENOSPC/i.test(e)) return PLAT.diskFull().replace(/\.$/, "");
     if (/Requested format is not available/i.test(e)) return "That video has no download in the format you picked";
     return e.slice(0, 220) || "The download failed";
   };
@@ -66,6 +69,7 @@ function registerLinkIpc({ ipcMain, app, getWin, ffmpeg, ffprobe }) {
   const runCapture = (args, jobId) => new Promise((resolve, reject) => {
     const p = spawn(bin(), args, { env: env() }); if (jobId) jobs.set(jobId, p);
     let out = "", err = "";
+    p.stdout.setEncoding("utf8"); p.stderr.setEncoding("utf8"); // never split a character across two chunks
     p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (err = (err + d).slice(-8000)));
     p.on("error", (e) => reject(new Error("The downloader couldn't start: " + e.message)));
     p.on("close", (code) => { if (jobId) jobs.delete(jobId); p.killedByUser ? reject(new Error("cancelled")) : code === 0 ? resolve(out) : reject(new Error(cleanError(err))); });
@@ -81,7 +85,7 @@ function registerLinkIpc({ ipcMain, app, getWin, ffmpeg, ffprobe }) {
   // Search YouTube without downloading anything: titles, lengths, channels and links of the top results (for the AI assistant).
   ipcMain.handle("link:search", async (_e, { query, count = 8, jobId, details = false }) => {
     const n = Math.max(1, Math.min(20, count | 0 || 8));
-    const out = await runCapture(["--no-colors", "--flat-playlist", "-J", `ytsearch${n}:${String(query).replace(/\s+/g, " ").trim()}`], jobId);
+    const out = await runCapture(["--no-colors", ...ENC, "--flat-playlist", "-J", `ytsearch${n}:${String(query).replace(/\s+/g, " ").trim()}`], jobId);
     const j = JSON.parse(out);
     const list = (j.entries || []).filter((e) => e && e.id).map((e) => ({
       id: e.id, title: e.title || "", url: e.url && /^https?:/.test(e.url) ? e.url : `https://www.youtube.com/watch?v=${e.id}`,
@@ -136,6 +140,7 @@ function registerLinkIpc({ ipcMain, app, getWin, ffmpeg, ffprobe }) {
       let err = "", file = "", buf = "", stream = 0, lastKind = "";
       const send = (o) => getWin()?.webContents.send("link:progress", { jobId, ...o });
       send({ p: 0, phase: "starting" });
+      p.stdout.setEncoding("utf8"); p.stderr.setEncoding("utf8");
       p.stdout.on("data", (d) => {
         buf += d; let i;
         while ((i = buf.indexOf("\n")) >= 0) {

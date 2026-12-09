@@ -63,7 +63,7 @@ function TopBar() {
       <div style={{ width: 1, height: 20, background: "var(--border)", margin: "0 4px" }} />
       <button className={"btn" + (assistantOpen ? " on" : "")} title="AI assistant (⌘K)" onClick={() => st.set({ assistantOpen: !assistantOpen })}><Sparkles size={14} />Assistant</button>
       <button className="btn" title="Copy the cuts, flashes and grade of another edit onto your footage (⌥⌘R)" onClick={() => openRecreate()}><CopyIcon size={14} />Recreate</button>
-      <button className="btn" title="Turn speech or lyrics into captions (⌥⌘C)" onClick={openCaptions}><CaptionsIcon size={14} />Captions</button>
+      <button className="btn" title="Turn speech or lyrics into captions (⌥⌘T)" onClick={openCaptions}><CaptionsIcon size={14} />Captions</button>
       <button className="btn" onClick={() => st.set({ beatSyncOpen: true })}><Wand2 size={14} />Beat Sync</button>
       <button className="btn primary" onClick={openExport}><Download size={14} />Export</button>
     </div>

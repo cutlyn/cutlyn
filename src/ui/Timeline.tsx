@@ -14,6 +14,7 @@ import { readDrag } from "./controls";
 import { applyItem } from "./actions";
 import { openClipMenu, openBackgroundMenu } from "./ContextMenu";
 import { findTransition } from "../state/packs";
+import { IS_WIN } from "../platform";
 
 const LANE_H: Record<string, number> = { video: 66, text: 42, audio: 58 };
 const RULER = 30;
@@ -87,7 +88,7 @@ export function Timeline() {
       st.splitAt(t, [c.id]); return;
     }
     let sel = st.selection;
-    if (e.shiftKey || e.metaKey) { sel = sel.includes(c.id) ? sel.filter((x) => x !== c.id) : [...sel, c.id]; st.select(sel); if (!sel.includes(c.id)) return; }
+    if (e.shiftKey || e.metaKey || (IS_WIN && e.ctrlKey)) { sel = sel.includes(c.id) ? sel.filter((x) => x !== c.id) : [...sel, c.id]; st.select(sel); if (!sel.includes(c.id)) return; }
     else if (!sel.includes(c.id)) { sel = [c.id]; st.select(sel); }
     if (track?.locked) return;
     (e.currentTarget as Element).setPointerCapture(e.pointerId);

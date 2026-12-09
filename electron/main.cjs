@@ -437,7 +437,7 @@ function registerIpc() {
   };
   ipcMain.handle("export:chooseFile", async (_e, { name, container }) => {
     const ext = container === "mov" ? "mov" : "mp4";
-    const safe = String(name || "Cutlyn Export").replace(/[\/:*?"<>|]+/g, "-").trim() || "Cutlyn Export";
+    const safe = String(name || "Cutlyn Export").replace(/[\\/:*?"<>|]+/g, "-").trim() || "Cutlyn Export";
     if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
     const r = await dialog.showSaveDialog(win, { defaultPath: path.join(exportDir(), `${safe}.${ext}`), filters: [{ name: "Video", extensions: [ext] }] });
     if (r.canceled || !r.filePath) return null;
@@ -541,7 +541,8 @@ function buildMenu() {
       { label: "Copy Effects", accelerator: "Alt+CmdOrCtrl+C", click: send("copyEffects") },
       { label: "Paste Effects", accelerator: "Alt+CmdOrCtrl+V", click: send("pasteEffects") },
       { label: "Separate Voice from Music", accelerator: "Alt+CmdOrCtrl+S", click: send("separateVoice") },
-      { label: "Auto Captions…", accelerator: "Alt+CmdOrCtrl+C", click: send("captions") },
+      // ⌥⌘T, not ⌥⌘C: Copy Effects already uses that one
+      { label: "Auto Captions…", accelerator: "Alt+CmdOrCtrl+T", click: send("captions") },
       { label: "Recreate an Edit…", accelerator: "Alt+CmdOrCtrl+R", click: send("recreate") },
       { label: "Put Text Behind Subject", accelerator: "Alt+CmdOrCtrl+B", click: send("textBehind") },
       { type: "separator" },

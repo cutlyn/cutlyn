@@ -60,13 +60,13 @@ projects use Marvel footage); use the code-drawn mock or neutral screenshots.
   the base includes. If an installer suddenly balloons in size, that's why.
 
 ## Open issue (start here on the PC)
-**Link import (video downloader) is broken on Windows.** The same code works on the Mac (checked 2026-12-09).
-Code: `electron/ytdl.cjs`. It spawns `yt-dlp.exe` with `--js-runtimes node:<the app's own exe>` plus
-`ELECTRON_RUN_AS_NODE=1` (yt-dlp needs a JS runtime for YouTube), and `--ffmpeg-location` = ffmpeg.exe's folder.
-Suspects, in order: the Electron exe as a Node runtime on Windows (try the installed `node.exe`, check `yt-dlp.exe -v`),
-path/quoting of the runtime, output parsing (`CWP`/`CWF` lines, `\r\n`), and `cleanError` hiding the real message.
-Reproduce by running `vendor-win\win\bin\yt-dlp.exe` by hand with the same arguments first.
-The user's errors log: `%APPDATA%\Cutlyn\logs\errors.log`. Fix it, release a new version, tell the user.
+**Fixed in the code, not released yet:** link import (video downloader) failed on Windows (fixed 2026-12-09).
+The video downloaded, but yt-dlp printed the saved path in the old Windows console code page, dropping the "：" and "｜"
+it puts in file names in place of : and |. The printed path then didn't match the real file ("file is missing").
+Fix: `--encoding utf-8` on every yt-dlp call in `electron/ytdl.cjs`, and stdout read as UTF-8.
+The same commit gives Auto Captions its own shortcut (⌥⌘T / Ctrl+Alt+T; ⌥⌘C is Copy Effects), makes Ctrl+click add to
+the timeline selection on Windows, and stops a `\` in an export name from picking a different folder.
+Still to do: release a new version (ask the user first) so the public Windows download gets the fix.
 
 ## Testing
 - Self-tests: `CUTLYN_SELFTEST=<path to a test module>` (exports `async (win, app) => {}`) and
