@@ -62,3 +62,6 @@ import * as react from "./engine/react";
 import * as colormatch from "./engine/colormatch";
 import * as lyrics from "./engine/lyrics";
 Object.assign((window as any).__cw, { react, colormatch, lyrics });
+import * as upscale from "./ui/Upscale";
+import * as characters from "./ui/Characters";
+Object.assign((window as any).__cw, { upscale, characters });

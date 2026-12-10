@@ -23,6 +23,8 @@ export interface Media {
   reverseOf?: string;
   /** a subject cutout (video with a transparent background), made from this media id */
   cutoutOf?: string;
+  /** a sharper (AI upscaled) copy of part of this media id */
+  sharpOf?: string;
 }
 
 /** Sound effects on a clip. */
@@ -212,6 +214,8 @@ export interface Clip {
    * `in` was the clip's in-point on the original and `at` its in-point on the smooth version when it was made.
    */
   smooth?: { mediaId: string; in: number; at: number; mode: "flow" | "blend"; fps: number };
+  /** AI upscaled: the media and in-point it had before (`at` is the in-point the sharp copy started with) */
+  sharp?: { mediaId: string; in: number; at: number; from: [number, number]; to: [number, number] };
   /** moves with another clip's tracked point */
   follow?: FollowInfo;
   /** custom speed curve (ramp "custom"): [position 0..1 through the clip, relative speed] points, drawn smooth.

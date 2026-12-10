@@ -87,6 +87,18 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
   preview starts at Half. In every mode, only a few video players stay loaded (`trim` in `engine/player.ts`) and files
   over 20 minutes get the lighter preview sound. Fake a small machine in tests with `CUTLYN_FAKE_MEM_GB=4`.
 
+## AI upscale and character finder (added 2026-12-10, on the `next` branch until released)
+- **AI upscale** (`src/ui/Upscale.tsx`, `electron/upscale.cjs` + `upscaler.cjs`): Real-ESRGAN general-x4v3 redraws a
+  clip's used range at 4× (input short side capped at 540, result resized to 1080p), swaps the clip onto the
+  `.sharp.mp4` copy (`clip.sharp` remembers the original; "Off" restores it). Shown only for clips under 1000p.
+  The model ships as ONNX converted from the official `.pth` by `scripts/convert-upscaler.cjs` (pure JS, pinned hashes,
+  run by `npm run tools`). Runs on WebGPU when available, else CPU: ~6 µs per input pixel on an M-series graphics
+  chip, so 360p takes ~1.4 s a frame (a 1 s clip ≈ 40 s). Intel Macs (ORT 1.23) fall back to the processor.
+- **Character finder** (`src/ui/Characters.tsx`, `src/engine/faces.ts`, `electron/faces.cjs` + `facer.cjs`, ⌥⌘F,
+  also "Find more shots of this person" in a video clip's Cut out section): YuNet finds faces every 0.5 s, SFace gives
+  each a 128-number fingerprint, faces with cosine ≥ 0.4 are one person. Scans are cached in `media-cache/faces`.
+  A 1-minute 1080p trailer scans in ~5 s.
+
 ## Testing
 - Self-tests: `CUTLYN_SELFTEST=<path to a test module>` (exports `async (win, app) => {}`) and
   `CUTLYN_USERDATA=<a scratch folder>`, then `npx electron .`. See the top and bottom of `electron/main.cjs`.

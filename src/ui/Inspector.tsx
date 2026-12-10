@@ -21,7 +21,7 @@ import { transitionsOnCuts, cutAtBeats } from "../engine/beatsync";
 import { EASES, keyEase } from "../engine/motion";
 import { SHAPES, shapePoints } from "../engine/shapes";
 import { MaskSection } from "./Masks";
-import { Shapes, SquareDashed, UserRound, Crosshair, Spline, Layers, Video, Box } from "lucide-react";
+import { Shapes, SquareDashed, UserRound, UserSearch, Crosshair, Spline, Layers, Video, Box } from "lucide-react";
 import { CAMERA_MOVES, findCameraMove, cameraKeyframes } from "../presets/camera";
 import { SmoothSlowMo } from "./SlowMo";
 import { CurveEditor, CurvePresets, SpeedTools, toCustom, isPresetCurve } from "./Speed";
@@ -31,6 +31,8 @@ import { openGraph } from "./GraphEditor";
 import { OverlaySection } from "./Overlays";
 import { startPicking, canTrack, clearTrack, addFollowingText, followTrack, useTracking } from "./Tracking";
 import { cutoutSubject, canCutout, useCutout } from "./Cutout";
+import { UpscaleSection } from "./Upscale";
+import { openCharacters } from "./Characters";
 import { ColorToolsSection } from "./ColorTools";
 import { ColorMatchSection } from "./ColorMatch";
 import { separateVoice, useSeparation } from "./Separate";
@@ -161,6 +163,7 @@ function VisualInspector({ c, adv }: { c: Clip; adv: boolean }) {
       <EffectsSection c={c} adv={adv} />
       <MaskSection c={c} adv={adv} />
       <TrackSection c={c} />
+      {c.kind === "video" && <UpscaleSection c={c} />}
       {c.kind === "video" && <CutoutSection c={c} />}
       {c.kind === "video" && media?.hasAudio && (
         <Section title="Clip audio" icon={<Volume2 size={14} />} defaultOpen={adv}>
@@ -574,6 +577,7 @@ function CutoutSection({ c }: { c: Clip }) {
     <Section title="Cut out subject" icon={<UserRound size={14} />} defaultOpen={false}>
       {isCut ? <p className="hint">This clip is a cutout: its background is transparent.</p> : <>
         <p className="hint">An AI model on your Mac finds the person in this clip. Takes about 5× the clip's length.</p>
+        <button className="btn sm" style={{ marginBottom: 6 }} title="Find every moment this person is on screen in all your videos (⌥⌘F)" onClick={() => openCharacters(c.id)}><UserSearch size={13} />Find more shots of this person</button>
         <div className="flex" style={{ gap: 6, flexWrap: "wrap" }}>
           <button className="btn primary sm" disabled={!ok || busy} onClick={() => cutoutSubject(c.id, "behind").catch(() => {})}>Put text behind them</button>
           <button className="btn sm" disabled={!ok || busy} onClick={() => cutoutSubject(c.id, "remove").catch(() => {})}>Remove background</button>

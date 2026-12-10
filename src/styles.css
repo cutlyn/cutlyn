@@ -721,3 +721,19 @@ body.win .home-drag { height: 51px; margin-bottom: -51px; }
 .lowmem { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--muted); }
 .lowmem b { color: var(--text); font-weight: 600; }
 .lowmem.on { border-color: rgba(94,226,138,.35); } .lowmem.on > svg { color: #5ee28a; }
+
+/* character finder */
+.cf { display: grid; grid-template-columns: 230px 1fr; gap: 14px; min-height: 360px; }
+.cf-people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-content: start; max-height: 60vh; overflow: auto; padding-right: 4px; }
+.cf-person { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border-radius: 10px; border: 1px solid transparent; background: var(--panel2, rgba(255,255,255,.03)); color: inherit; cursor: pointer; font-size: 11px; min-width: 0; }
+.cf-person:hover { border-color: var(--border2); }
+.cf-person.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.cf-person span { max-width: 100%; }
+.cf-person small { opacity: .6; font-size: 10px; }
+.cf-face { border-radius: 50%; object-fit: cover; flex: none; background: #111; }
+.cf-moments { min-width: 0; display: flex; flex-direction: column; }
+.cf-list { display: flex; flex-direction: column; gap: 4px; max-height: 40vh; overflow: auto; }
+.cf-moment { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid transparent; }
+.cf-moment.on { border-color: var(--accent); }
+.cf-preview { width: 100%; max-height: 200px; margin-top: 8px; border-radius: 10px; background: #000; object-fit: contain; }
+.cf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

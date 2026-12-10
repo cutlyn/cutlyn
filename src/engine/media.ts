@@ -53,6 +53,12 @@ declare global {
       onSlowmoProgress(fn: (d: { jobId: string; p: number }) => void): () => void;
       cutout(args: { jobId: string; file: string; start: number; duration: number; fps: number; width: number; height: number }): Promise<{ file: string; start: number; cached?: boolean }>;
       cutoutCancel(jobId: string): Promise<boolean>;
+      upscale(args: { jobId: string; file: string; start: number; duration: number; fps: number; width: number; height: number; target?: number }): Promise<{ file: string; start: number; cached?: boolean; device?: string; inW: number; inH: number; outW: number; outH: number }>;
+      upscaleCancel(jobId: string): Promise<boolean>;
+      onUpscaleProgress(fn: (d: { jobId: string; p: number; phase: string; eta?: number }) => void): () => void;
+      faceScan(args: { jobId: string; file: string; start?: number; duration: number; step: number; width: number; height: number }): Promise<FaceScan>;
+      faceCancel(jobId: string): Promise<boolean>;
+      onFaceProgress(fn: (d: { jobId: string; p: number; n: number }) => void): () => void;
       linkInfo(a: { url: string; jobId?: string }): Promise<{ title: string; duration: number; thumbnail: string; uploader: string; site: string; heights: number[]; isLive: boolean }>;
       linkDownload(a: { url: string; jobId: string; mode: "both" | "audio" | "video"; maxHeight: number; section?: { start: number; end: number }; check?: boolean }): Promise<{ file: string; quality?: LinkQuality; crop?: string }>;
       linkSearch(a: { query: string; count?: number; jobId?: string; details?: boolean }): Promise<{ id: string; title: string; url: string; duration: number; channel: string; views: number; thumbnail: string; quality?: SourceQuality | null }[]>;
@@ -97,6 +103,10 @@ const bump = () => listeners.forEach((f) => f());
 export const notifyRuntime = bump;
 
 export const playable = (m: Media) => m.proxy || m.path;
+
+/** Faces found in part of a video: when, where (0..1 of the frame) and a fingerprint to tell people apart. */
+export interface FaceHit { t: number; box: [number, number, number, number]; score: number; emb: number[]; thumb: string }
+export interface FaceScan { faces: FaceHit[]; width: number; height: number; step: number; thumb: number }
 
 export async function importPaths(paths: string[], opts: { addToTimeline?: boolean; at?: number; trackId?: string } = {}) {
   const st = useStore.getState();

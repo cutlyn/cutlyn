@@ -15,6 +15,7 @@ import { TrackingStatus } from "./ui/Tracking";
 import { LinkImportDialog, LinkImportStatus, openLinkImport } from "./ui/LinkImport";
 import { CaptionsDialog, CaptionsStatus, openCaptions } from "./ui/Captions";
 import { RecreateDialog, openRecreate } from "./ui/Recreate";
+import { CharacterFinder, openCharacters } from "./ui/Characters";
 import { Captions as CaptionsIcon, Copy as CopyIcon } from "lucide-react";
 import { exportStill } from "./engine/exporter";
 import { useStore, clipEnd, projectDuration } from "./state/store";
@@ -115,6 +116,7 @@ export function App() {
         case "separateVoice": return st.screen === "editor" && separateSelection();
         case "captions": return st.screen === "editor" && openCaptions();
         case "recreate": return st.screen === "editor" && openRecreate();
+        case "characters": return st.screen === "editor" && openCharacters(st.selection[0]);
         case "textBehind": return st.screen === "editor" && cutoutSelection("behind");
         case "assistant": return st.screen === "editor" && st.set({ assistantOpen: !st.assistantOpen });
         case "undo": return st.screen === "editor" && st.undo();
@@ -193,6 +195,7 @@ export function App() {
       <CaptionsStatus />
       <CaptionsDialog />
       <RecreateDialog />
+      <CharacterFinder />
       <CutoutStatus />
       <LinkImportStatus />
       <TrackingStatus />

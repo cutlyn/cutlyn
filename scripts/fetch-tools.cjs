@@ -45,7 +45,23 @@ const MODELS = [
     hash: "ce74ef3b6a6024ce44211a07be9cf8bc6d87728cc852a68ab34eb8e58cde9c8b" },
   { file: "models/rvm_mobilenetv3_fp32.onnx", url: "https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx",
     hash: "88d4531297118f595bf2fd60f6f566aec2e559393802d1f436c380f0cbbd2828" },
+  // character finder: YuNet finds faces (MIT), SFace tells them apart (Apache-2.0), both from OpenCV Zoo
+  { file: "models/face_detection_yunet_2023mar.onnx", url: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+    hash: "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4" },
+  { file: "models/face_recognition_sface_2021dec.onnx", url: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
+    hash: "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79" },
 ];
+
+// AI upscaling: the official Real-ESRGAN weights (BSD-3), turned into ONNX here (no Python needed)
+async function upscaler() {
+  const out = path.join(ROOT, "models", "realesr-general-x4v3.onnx"), want = "78f7700ca7c665c3f55988f5e133d058d92790ee73833a6f19493c57ed5ac39e";
+  if (fs.existsSync(out) && sha(out) === want) return;
+  const pth = await download("https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth", path.join(CACHE, "realesr-general-x4v3.pth"),
+    "8dc7edb9ac80ccdc30c3a5dca6616509367f05fbc184ad95b731f05bece96292");
+  await require("./convert-upscaler.cjs").convert(pth, out);
+  if (sha(out) !== want) { fs.unlinkSync(out); throw new Error("realesr-general-x4v3.onnx: converted model doesn't match. Not using it."); }
+  console.log("Upscaling model ready.");
+}
 
 async function win() {
   const W = path.join(ROOT, "vendor-win", "win");
@@ -101,6 +117,7 @@ async function macIntel() {
 
 (async () => {
   for (const m of MODELS) await download(m.url, path.join(ROOT, m.file), m.hash);
+  await upscaler();
   if (want.has("win")) await win();
   if (want.has("mac")) { await mac(); await macIntel(); }
   console.log("All tools are in place.");

@@ -523,6 +523,8 @@ function registerIpc() {
   require("./tracking.cjs").registerTrackingIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG });
   require("./ytdl.cjs").registerLinkIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, ffprobe: FFPROBE });
   require("./cutout.cjs").registerCutoutIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
+  require("./upscale.cjs").registerUpscaleIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
+  require("./faces.cjs").registerFacesIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
 }
 
 let winShortcuts = [];
@@ -565,6 +567,7 @@ function buildMenu() {
       // ⌥⌘T, not ⌥⌘C: Copy Effects already uses that one
       { label: "Auto Captions…", accelerator: "Alt+CmdOrCtrl+T", click: send("captions") },
       { label: "Recreate an Edit…", accelerator: "Alt+CmdOrCtrl+R", click: send("recreate") },
+      { label: "Find a Character…", accelerator: "Alt+CmdOrCtrl+F", click: send("characters") },
       { label: "Put Text Behind Subject", accelerator: "Alt+CmdOrCtrl+B", click: send("textBehind") },
       { type: "separator" },
       { label: "AI Assistant", accelerator: "CmdOrCtrl+K", click: send("assistant") },
