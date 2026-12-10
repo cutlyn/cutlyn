@@ -3,6 +3,8 @@ export interface Track {
   id: string; kind: TrackKind; name: string; muted: boolean; hidden: boolean; locked: boolean;
   /** a video track drawn in front of the text tracks (subject cutouts, so text sits behind the person) */
   front?: boolean;
+  /** solo: while any track of its group (pictures / sound) is soloed, only soloed ones show or play */
+  solo?: boolean;
 }
 
 export type MediaKind = "video" | "audio" | "image";
@@ -231,7 +233,11 @@ export interface Clip {
  * A tracked point. pts are [source time (s), x, y, confidence] with x/y fractions of the source picture (y down),
  * so the track stays right when the clip is trimmed, moved or sped up.
  */
-export interface MotionTrack { pts: [number, number, number, number][]; fps: number; at: number; name?: string }
+export interface MotionTrack {
+  pts: [number, number, number, number][]; fps: number; at: number; name?: string;
+  /** the box the user drew around what to follow, [width, height] as fractions of the picture */
+  box?: [number, number];
+}
 /** Follow `clipId`'s tracked point: `ref` is where that point was on screen (fraction of frame) when this was attached. */
 export interface FollowInfo { clipId: string; ref: [number, number]; amount?: number }
 

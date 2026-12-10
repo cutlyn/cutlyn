@@ -5,7 +5,7 @@ const fs = require("fs");
 
 function registerTrackingIpc({ ipcMain, app, getWin, ffmpeg }) {
   const jobs = new Map();
-  ipcMain.handle("trk:run", async (_e, { jobId, file, start = 0, duration, fps = 30, width, height, at, px, py }) => {
+  ipcMain.handle("trk:run", async (_e, { jobId, file, start = 0, duration, fps = 30, width, height, at, px, py, bw = 0, bh = 0, forwardOnly = false }) => {
     if (!fs.existsSync(file)) throw new Error("The original video file can't be found");
     if (!(duration > 0)) throw new Error("That clip is too short to track");
     if (duration > 120) throw new Error("Tracking works on clips up to 2 minutes. Split the clip first");
@@ -21,7 +21,7 @@ function registerTrackingIpc({ ipcMain, app, getWin, ffmpeg }) {
         else if (m.type === "error") finish(reject, new Error(m.message));
       });
       child.on("exit", (code) => finish(reject, new Error(child.killedByUser ? "cancelled" : `Tracking stopped unexpectedly (code ${code})${errText.trim() ? ": " + errText.trim().split("\n").pop().slice(0, 200) : ""}`)));
-      child.postMessage({ file, start, duration, fps, width, height, at, px, py, ffmpeg });
+      child.postMessage({ file, start, duration, fps, width, height, at, px, py, bw, bh, forwardOnly, ffmpeg });
     });
   });
   ipcMain.handle("trk:cancel", (_e, jobId) => { const c = jobs.get(jobId); if (!c) return false; c.killedByUser = true; c.kill(); return true; });

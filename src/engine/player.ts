@@ -1,4 +1,4 @@
-import { useStore, projectDuration, clipEnd } from "../state/store";
+import { useStore, projectDuration, clipEnd, trackOff } from "../state/store";
 import type { Clip, Project } from "../types";
 import { Compositor } from "./compositor";
 import { srcTime, rateAt } from "./time";
@@ -227,7 +227,7 @@ class Player {
     const ctx = audioCtx(); const p = useStore.getState().project; const base = this.clock.ctx0;
     for (const c of p.clips) {
       if (c.kind !== "audio" && c.kind !== "video") continue;
-      const tr = p.tracks.find((x) => x.id === c.trackId); if (!tr || tr.muted || c.muted || c.volume <= 0) continue;
+      const tr = p.tracks.find((x) => x.id === c.trackId); if (!tr || trackOff(p, tr) || c.muted || c.volume <= 0) continue;
       if ((c.ramp !== "none" || c.freeze !== undefined) && c.kind === "video") continue;
       const buf = audioBuffers.get(c.mediaId!); if (!buf) continue;
       if (clipEnd(c) <= t) continue;

@@ -10,6 +10,8 @@ import { runExport } from "./engine/exporter";
 import { addTextClip, applyItem, addCameraClip } from "./ui/actions";
 import * as library from "./state/library";
 import { TEMPLATES, applyTemplate } from "./presets/templates";
+import { trackPoint, startPicking, useTracking } from "./ui/Tracking";
+import { openGraph } from "./ui/GraphEditor";
 
 // handle for automated self-tests / debugging from devtools
 import { installAlight, applyMotion } from "./ui/actions";
@@ -19,7 +21,7 @@ import { evalClip, propAt } from "./engine/compositor";
 import { timelineBeats } from "./engine/time";
 import * as timing from "./engine/time";
 import * as audiofx from "./engine/audiofx";
-(window as any).__cw = { useStore, player, importPaths, autoSync, transitionsOnCuts, cutAtBeats, runExport, addTextClip, addCameraClip, applyItem, library, TEMPLATES, applyTemplate, alight: { installAlight, convertAlight, clipToAlightXml, applyMotion, usePacks, allMotions, evalClip, propAt, timelineBeats }, timing, audiofx, loadAudioForTest: loadAudio };
+(window as any).__cw = { useStore, player, importPaths, autoSync, transitionsOnCuts, cutAtBeats, runExport, addTextClip, addCameraClip, applyItem, library, TEMPLATES, applyTemplate, alight: { installAlight, convertAlight, clipToAlightXml, applyMotion, usePacks, allMotions, evalClip, propAt, timelineBeats }, timing, audiofx, loadAudioForTest: loadAudio, tracking: { trackPoint, startPicking, useTracking }, graph: { openGraph } };
 
 import * as fonts from "./engine/fonts";
 (window as any).__cw.fonts = fonts;

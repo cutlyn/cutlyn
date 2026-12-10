@@ -12,7 +12,7 @@ require("./hide.cjs");
 const { spawn } = require("child_process");
 
 const AW = 480;          // analysis long side
-const R = 14;            // patch half-size at analysis size (29×29)
+const R0 = 14;           // default patch half-size at analysis size (29×29); a box the user draws sets its own
 const SEARCH = 40;       // search radius at analysis size (px per frame, on top of the predicted motion)
 
 function half(src, w, h) {
@@ -74,14 +74,19 @@ function refine(img, w, h, t, r, x, y) {
   return { x: x + Math.max(-0.5, Math.min(0.5, ox)), y: y + Math.max(-0.5, Math.min(0.5, oy)), score: c };
 }
 
-/** Track a point through frames[] (Float32 grey, w×h) starting at frames[k0] at (x, y) px. Returns [x, y, conf] per frame. */
-function trackFrames(frames, w, h, k0, x, y) {
-  const halves = frames.map((f) => half(f, w, h)); const w2 = w >> 1, h2 = h >> 1, r2 = R >> 1;
+/**
+ * Track a point through frames[] (Float32 grey, w×h) starting at frames[k0] at (x, y) px. Returns [x, y, conf] per frame.
+ * opts.r: patch half-size in px (the box the user drew; default R). opts.forwardOnly: only frames after k0
+ * ("fix from here": the part before is kept from the earlier track).
+ */
+function trackFrames(frames, w, h, k0, x, y, opts = {}) {
+  const R = Math.max(6, Math.min(40, Math.round(opts.r || R0)));
+  const halves = frames.map((f) => half(f, w, h)); const w2 = w >> 1, h2 = h >> 1, r2 = Math.max(3, R >> 1);
   const out = new Array(frames.length);
   out[k0] = [x, y, 1];
   const ref = patch(frames[k0], w, h, x, y, R), ref2 = patch(halves[k0], w2, h2, x / 2, y / 2, r2);
   if (!ref || !ref2) throw new Error("That spot is too plain to follow. Pick something with detail (an edge, a logo, an eye)");
-  for (const dir of [1, -1]) {
+  for (const dir of opts.forwardOnly ? [1] : [1, -1]) {
     let px = x, py = y, vx = 0, vy = 0, lost = 0;
     let tpl = ref.slice(), tpl2 = ref2.slice();
     for (let k = k0 + dir; k >= 0 && k < frames.length; k += dir) {
@@ -113,8 +118,8 @@ function trackFrames(frames, w, h, k0, x, y) {
     }
   }
   // gentle smoothing (removes sub-pixel jitter, keeps fast moves)
-  const sm = out.map((p) => p.slice());
-  for (let i = 1; i < out.length - 1; i++) for (const d of [0, 1]) sm[i][d] = out[i - 1][d] * 0.25 + out[i][d] * 0.5 + out[i + 1][d] * 0.25;
+  const sm = Array.from(out, (p) => (p ? p.slice() : null));
+  for (let i = 1; i < out.length - 1; i++) if (out[i - 1] && out[i] && out[i + 1]) for (const d of [0, 1]) sm[i][d] = out[i - 1][d] * 0.25 + out[i][d] * 0.5 + out[i + 1][d] * 0.25;
   sm[k0] = out[k0];
   return sm;
 }
@@ -128,7 +133,7 @@ function renorm(t) {
  * Track the point (px, py) (fractions of the picture, y down) seen at source time `at`, over source
  * [start, start + duration] of `file`. Returns { fps, pts: [[t, x, y, conf], ...] } with t in source seconds.
  */
-async function track({ file, start, duration, fps, width, height, at, px, py, ffmpeg, onProgress = () => {} }) {
+async function track({ file, start, duration, fps, width, height, at, px, py, bw = 0, bh = 0, forwardOnly = false, ffmpeg, onProgress = () => {} }) {
   const k = AW / Math.max(width, height);
   const w = Math.max(16, Math.round((width * k) / 2) * 2), h = Math.max(16, Math.round((height * k) / 2) * 2);
   const f = Math.max(5, Math.min(30, fps || 30));
@@ -152,9 +157,12 @@ async function track({ file, start, duration, fps, width, height, at, px, py, ff
   });
   onProgress(0.5, "tracking");
   const k0 = Math.max(0, Math.min(frames.length - 1, Math.round((at - start) * f)));
-  const res = trackFrames(frames, w, h, k0, px * w, py * h);
+  // a drawn box (fractions of the picture): match on its inner part (boxes are drawn a bit loose, and the background
+  // around a moving thing changes); a plain click uses the default size
+  const r = bw > 0 && bh > 0 ? (Math.min(bw * w, bh * h) * 0.8) / 2 : 0;
+  const res = trackFrames(frames, w, h, k0, px * w, py * h, { r, forwardOnly });
   onProgress(1, "done");
-  const pts = res.map(([x, y, c], i) => [+(start + i / f).toFixed(4), +(x / w).toFixed(5), +(y / h).toFixed(5), +Math.max(0, c).toFixed(3)]);
+  const pts = res.map((q, i) => [q, i]).filter(([q]) => q).map(([[x, y, c], i]) => [+(start + i / f).toFixed(4), +(x / w).toFixed(5), +(y / h).toFixed(5), +Math.max(0, c).toFixed(3)]);
   return { fps: f, pts };
 }
 

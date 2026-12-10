@@ -2,7 +2,7 @@
 // Each sound file is split into bands once (filters + 10 ms loudness), scaled so its quiet parts read 0 and its
 // hits read 1, and cached. Effects ask `level(T, band, release)` with T in timeline seconds.
 import type { Clip, Project } from "../types";
-import { clipEnd } from "../state/store";
+import { clipEnd, trackOff } from "../state/store";
 import { srcTime } from "./time";
 import { loadAudio, notifyRuntime } from "./media";
 
@@ -99,7 +99,7 @@ export function ensureBands(p: Project, mediaId: string): Promise<Bands | null> 
 const hasReact = (c: Clip) => c.effects?.some((e) => e.enabled && e.type.startsWith("react"));
 /** Which clip's sound drives the music effects at time T: the beat-source song, else any playing music clip. */
 export function reactSource(p: Project, T: number): Clip | null {
-  const ok = (c?: Clip) => !!c && T >= c.start - 0.05 && T <= clipEnd(c) + 0.05 && !p.tracks.find((t) => t.id === c.trackId)?.muted;
+  const ok = (c?: Clip) => !!c && T >= c.start - 0.05 && T <= clipEnd(c) + 0.05 && !trackOff(p, p.tracks.find((t) => t.id === c.trackId));
   const src = p.clips.find((c) => c.id === p.beatSourceClipId);
   if (src && ok(src)) return src;
   for (const c of p.clips) if (c.kind === "audio" && !c.muted && ok(c)) return c;

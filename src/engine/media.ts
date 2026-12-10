@@ -56,7 +56,7 @@ declare global {
       linkSearch(a: { query: string; count?: number; jobId?: string; details?: boolean }): Promise<{ id: string; title: string; url: string; duration: number; channel: string; views: number; thumbnail: string; quality?: SourceQuality | null }[]>;
       linkThumbs(urls: string[]): Promise<(string | null)[]>;
       linkCancel(jobId: string): Promise<boolean>;
-      track(a: { jobId: string; file: string; start: number; duration: number; fps: number; width: number; height: number; at: number; px: number; py: number }): Promise<{ fps: number; pts: [number, number, number, number][] }>;
+      track(a: { jobId: string; file: string; start: number; duration: number; fps: number; width: number; height: number; at: number; px: number; py: number; bw?: number; bh?: number; forwardOnly?: boolean }): Promise<{ fps: number; pts: [number, number, number, number][] }>;
       trackCancel(jobId: string): Promise<boolean>;
       lutList(): Promise<{ id: string; name: string }[]>;
       lutRead(id: string): Promise<{ text: string; name: string }>;

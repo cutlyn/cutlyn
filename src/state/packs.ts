@@ -22,7 +22,20 @@ export interface Pack {
 export interface TextSequence { id: string; name: string; items: { textId: string; start: number; duration: number }[] }
 
 const KEY = "cutwave.packs.v1";
-const load = (): Pack[] => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
+const load = (): Pack[] => {
+  try {
+    const list: Pack[] = JSON.parse(localStorage.getItem(KEY) || "[]");
+    // installed copies of the built-in packs pick up renamed items (ids stay the same, so projects still match)
+    for (const p of list) {
+      const s = STARTER_PACKS.find((x) => x.id === p.id); if (!s) continue;
+      for (const k of ["transitions", "looks", "texts", "combos", "motions"] as const) {
+        const src = (s as any)[k] as { id: string; name: string; sample?: string }[] | undefined; const dst = (p as any)[k] as typeof src;
+        if (src && dst) for (const it of dst) { const n = src.find((x) => x.id === it.id); if (n) { it.name = n.name; if (n.sample !== undefined) it.sample = n.sample; } }
+      }
+    }
+    return list;
+  } catch { return []; }
+};
 
 interface PackState {
   packs: Pack[];
@@ -158,15 +171,15 @@ export const STARTER_PACKS: Pack[] = [
     description: "Dark, heavy hits for character edits: emerald and crimson grades, impact whips, glowing caps.",
     transitions: [
       { id: "slamLeft", name: "Slam Left", category: "Hype", shader: T_SHADER.whip, duration: 0.22, params: { dirX: -1, dirY: 0, blur: 1.4 }, hint: "Extra-fast whip" },
-      { id: "doomZoom", name: "Doom Zoom", category: "Hype", shader: T_SHADER.zoomIn, duration: 0.26, params: { strength: 1.5 }, hint: "Aggressive zoom-through" },
+      { id: "doomZoom", name: "Power Zoom", category: "Hype", shader: T_SHADER.zoomIn, duration: 0.26, params: { strength: 1.5 }, hint: "Aggressive zoom-through" },
       { id: "emeraldBurst", name: "Emerald Burst", category: "Stylized", shader: T_SHADER.flash, duration: 0.2, params: { r: 0.3, g: 1, b: 0.4 }, hint: "Green energy pop" },
     ],
     looks: [
-      { id: "doomGreen", name: "Doom Green", swatch: ["#061008", "#9be07a"], adjust: { mono: 0.6, monoTint: [0.7, 1, 0.72], contrast: 0.4, exposure: -0.1, vignette: 0.55, bloom: 0.4, grain: 0.18, soften: 0.15 } },
+      { id: "doomGreen", name: "Emerald Dark", swatch: ["#061008", "#9be07a"], adjust: { mono: 0.6, monoTint: [0.7, 1, 0.72], contrast: 0.4, exposure: -0.1, vignette: 0.55, bloom: 0.4, grain: 0.18, soften: 0.15 } },
       { id: "bloodMoon", name: "Blood Moon", swatch: ["#1a0202", "#ff4030"], adjust: { mono: 0.5, monoTint: [1, 0.4, 0.35], contrast: 0.35, vignette: 0.5, bloom: 0.3 } },
     ],
     texts: [
-      { id: "doomCaps", name: "Doom Caps", sample: "I AM DOOM", style: { ...TEXT_PRESETS[0].style, size: 100, glow: 1, glowColor: "#7dff9a", color: "#e9ffe9", accentWords: [] }, anim: { in: "blurIn", out: "fade", inDur: 0.45, outDur: 0.3 } },
+      { id: "doomCaps", name: "Emerald Caps", sample: "NO MERCY", style: { ...TEXT_PRESETS[0].style, size: 100, glow: 1, glowColor: "#7dff9a", color: "#e9ffe9", accentWords: [] }, anim: { in: "blurIn", out: "fade", inDur: 0.45, outDur: 0.3 } },
     ],
     combos: [{ id: "villainEntrance", name: "Villain Entrance", hint: "Slow push + glow + shake hit", effects: [{ type: "pushIn", params: { amount: 0.14 } }, { type: "glow", params: { amount: 0.5 } }, { type: "shake", params: { intensity: 0.9 } }] }],
   },

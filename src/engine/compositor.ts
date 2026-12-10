@@ -1,7 +1,7 @@
 import { Program, FBO, createQuad, upload, setParams } from "./gl";
 import * as S from "./shaders";
 import type { Clip, Project, Adjust, Transform, EffectInst, MotionTrack } from "../types";
-import { clipEnd } from "../state/store";
+import { clipEnd, trackOff } from "../state/store";
 import { resolveAdjust } from "../presets/looks";
 import { extraLooks, findTransition } from "../state/packs";
 import { timelineBeats, srcTime } from "./time";
@@ -275,7 +275,7 @@ const noPaint = () => ({ grad: 0, gradAmount: 0, gradAngle: 0, gradScale: 1, gra
 // ---------------------------------------------------------------- 3D layers, camera, parenting
 /** The camera layer showing at time T (on a visible track), if any. */
 export function activeCamera(p: Project, T: number): Clip | null {
-  for (const c of p.clips) if (c.kind === "camera" && T >= c.start && T < clipEnd(c) && !p.tracks.find((t) => t.id === c.trackId)?.hidden) return c;
+  for (const c of p.clips) if (c.kind === "camera" && T >= c.start && T < clipEnd(c) && !trackOff(p, p.tracks.find((t) => t.id === c.trackId))) return c;
   return null;
 }
 const poseOf = (c: Clip, fx: Fx, W: number, H: number): Pose => {
@@ -627,7 +627,7 @@ export class Compositor {
   static visibleClips(p: Project, T: number): Clip[] {
     const out: Clip[] = [];
     for (const tr of p.tracks) {
-      if (tr.kind === "audio" || tr.hidden) continue;
+      if (tr.kind === "audio" || trackOff(p, tr)) continue;
       const clips = p.clips.filter((c) => c.trackId === tr.id);
       const { a, b, cur } = Compositor.trackState(clips, T);
       if (b) { if (a) out.push(a); out.push(b); } else if (cur) out.push(cur);
@@ -653,7 +653,7 @@ export class Compositor {
     this.clear(this.f.acc, r, g, b, 1);
     // tracks used as a track matte by some clip only shape that clip: they don't draw themselves
     const matteTracks = new Set(p.clips.filter((c) => c.matte).map((c) => c.matte!.trackId));
-    const order = (kind: string, front = false) => p.tracks.filter((t) => t.kind === kind && !t.hidden && !!t.front === front && !matteTracks.has(t.id)).reverse();
+    const order = (kind: string, front = false) => p.tracks.filter((t) => t.kind === kind && !trackOff(p, t) && !!t.front === front && !matteTracks.has(t.id)).reverse();
     let matteDepth = 0; // a matte track's own clips don't use mattes while it is drawn as one
     /** Draw the clip's matte track into f.mt (before the clip itself, since drawing uses the shared buffers). */
     const prepMatte = (c: Clip | undefined): Clip["matte"] | null => {

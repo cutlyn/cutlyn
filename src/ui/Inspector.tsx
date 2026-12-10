@@ -6,7 +6,7 @@ import {
 import { useStore, clipEnd } from "../state/store";
 import type { Clip, Project, Transform, Adjust, RampId } from "../types";
 import { Slider, Toggle, Seg, Section, Color } from "./controls";
-import { RAMPS, timelineBeats, fmtTime } from "../engine/time";
+import { RAMPS, timelineBeats, fmtTime, srcTime } from "../engine/time";
 import { EFFECTS, effectDef } from "../presets/effects";
 import { FONTS, ANIM_IN, ANIM_OUT, TEXT_LOOPS, LETTER_ORDERS } from "../presets/text";
 import { FontPicker } from "./FontPicker";
@@ -27,6 +27,7 @@ import { SmoothSlowMo } from "./SlowMo";
 import { CurveEditor, CurvePresets, SpeedTools, toCustom, isPresetCurve } from "./Speed";
 import { AudioFxSection } from "./AudioFx";
 import { EaseGraph } from "./EaseGraph";
+import { openGraph } from "./GraphEditor";
 import { OverlaySection } from "./Overlays";
 import { startPicking, canTrack, clearTrack, addFollowingText, followTrack, useTracking } from "./Tracking";
 import { cutoutSubject, canCutout, useCutout } from "./Cutout";
@@ -447,6 +448,7 @@ function TransformSection({ c, camera }: { c: Clip; camera?: boolean }) {
       <div className="flex mt8">
         <button className="btn sm" onClick={() => commitClip(c.id, (x) => { x.transform = { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 }; x.keyframes = {}; })}>Reset</button>
         <span className="hint">{Object.values(c.keyframes).reduce((n, k) => n + (k?.length || 0), 0)} keyframes</span>
+        <button className="btn sm" title="See and edit the keyframes as curves" onClick={openGraph}><Spline size={13} />Graph</button>
       </div>
     </Section>
   );
@@ -531,19 +533,25 @@ function TrackSection({ c }: { c: Clip }) {
   const others = clips.filter((x) => x.id !== c.id && x.track?.pts.length && x.start < c.start + c.duration && x.start + x.duration > c.start)
     .map((x) => ({ id: x.id, name: x.label || media.find((m) => m.id === x.mediaId)?.name || "clip" }));
   const followers = clips.filter((x) => x.follow?.clipId === c.id).length;
+  // how much of the clip's own part of the track it lost hold of
+  const lostPct = (() => {
+    if (!c.track) return 0; const a = Math.min(srcTime(c, 0), srcTime(c, c.duration)), b = Math.max(srcTime(c, 0), srcTime(c, c.duration));
+    const inClip = c.track.pts.filter((q) => q[0] >= a && q[0] <= b); return inClip.length ? Math.round((inClip.filter((q) => q[3] < 0.4).length / inClip.length) * 100) : 0;
+  })();
   if (!c.track && !canTrack(c) && !others.length && !c.follow) return null;
   return (
     <Section title="Motion tracking" icon={<Crosshair size={14} />} defaultOpen={!!c.track || !!c.follow}>
       {c.kind === "video" && (c.track ? <>
-        <p className="hint">Tracked{followers ? ` · ${followers} clip${followers > 1 ? "s" : ""} follow it` : ""}. The dot in the preview shows the spot.</p>
+        <p className="hint">Tracked{followers ? ` · ${followers} clip${followers > 1 ? "s" : ""} follow it` : ""}{lostPct >= 10 ? ` · lost it for about ${lostPct}% of the clip` : ""}. The preview shows the spot, its box and the path it took{lostPct >= 10 ? " (red dots = lost)" : ""}.</p>
         <div className="flex" style={{ gap: 6, flexWrap: "wrap" }}>
           <button className="btn primary sm" onClick={() => addFollowingText(c.id)}>Add text that follows</button>
-          <button className="btn sm" disabled={busy} onClick={() => startPicking(c.id)}>Track another spot</button>
+          <button className="btn sm" disabled={busy} title="Where it slipped: move the playhead there, then show it the right spot. It re-tracks from there on and keeps the part before." onClick={() => startPicking(c.id, true)}>{busy ? "Show it in the preview…" : "Fix from here"}</button>
+          <button className="btn sm" disabled={busy} onClick={() => startPicking(c.id)}>Track something else</button>
           <button className="btn sm" onClick={() => clearTrack(c.id)}>Remove</button>
         </div>
       </> : canTrack(c) && <>
-        <p className="hint">Follow something that moves (a chest, a face, a car), then make text or stickers move with it.</p>
-        <button className="btn primary sm" disabled={busy} onClick={() => startPicking(c.id)}><Crosshair size={13} />{busy ? "Click the spot in the preview…" : "Pick a spot to track"}</button>
+        <p className="hint">Follow something that moves (a face, a hand, a car), then make text or stickers move with it. In the preview, drag a box around it (or click a spot).</p>
+        <button className="btn primary sm" disabled={busy} onClick={() => startPicking(c.id)}><Crosshair size={13} />{busy ? "Drag a box in the preview…" : "Pick what to track"}</button>
       </>)}
       {(others.length > 0 || c.follow) && !c.track && (
         <div className="row mt8"><label>Follow</label>

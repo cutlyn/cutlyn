@@ -52,7 +52,7 @@ export const TEXT_PRESETS: TextPreset[] = [
   T("cinematic", "Cinematic Serif", "THE BEGINNING", { font: "Didot", weight: 400, size: 80, letterSpacing: 0.45, uppercase: true, shadow: 0.3 }, { in: "blurIn", out: "blurOut", inDur: 0.9, outDur: 0.6 }),
   T("glitchTitle", "Glitch Title", "SYSTEM FAILURE", { font: "Menlo", weight: 700, size: 76, letterSpacing: 0.12, uppercase: true, color: "#7cffb0", glow: 0.4, glowColor: "#00ff88" }, { in: "glitch", out: "fade", inDur: 0.5 }),
   T("kinetic", "Kinetic Pop", "every word hits", { font: "Avenir Next Condensed", weight: 800, size: 120, uppercase: true, letterSpacing: 0.01, stroke: 0, shadow: 0.7 }, { in: "wordPop", out: "fade", inDur: 0.15 }),
-  T("lowerThird", "Lower Third", "Victor Von Doom", { font: "Avenir Next", weight: 600, size: 56, box: true, boxColor: "#111111", boxOpacity: 0.8, y: 0.78, x: 0.5, letterSpacing: 0.04, shadow: 0 }, { in: "slideUp", out: "slideDown" }),
+  T("lowerThird", "Lower Third", "Your Name Here", { font: "Avenir Next", weight: 600, size: 56, box: true, boxColor: "#111111", boxOpacity: 0.8, y: 0.78, x: 0.5, letterSpacing: 0.04, shadow: 0 }, { in: "slideUp", out: "slideDown" }),
   T("typewriter", "Typewriter", "loading memories...", { font: "American Typewriter", weight: 400, size: 70, letterSpacing: 0.02, shadow: 0.5 }, { in: "typewriter", out: "fade", inDur: 1.2 }),
   T("outline", "Outline", "OUTLINE", { font: "Arial Black", weight: 900, size: 130, color: "rgba(0,0,0,0)", stroke: 4, strokeColor: "#ffffff", letterSpacing: 0.08, uppercase: true, shadow: 0 }, { in: "zoomOut", out: "fade" }),
   T("letterPop", "Letter Pop", "POP OFF", { font: "Avenir Next", weight: 800, size: 130, uppercase: true, letterSpacing: 0.04, shadow: 0.6 }, { in: "letterPop", out: "letterPopOut", inDur: 0.6, outDur: 0.4 }),
@@ -74,7 +74,7 @@ export const TEXT_PRESETS: TextPreset[] = [
       { name: "3D Sway", anchor: "loop", duration: 4, tracks: { rotY: [{ t: 0, v: -6, e: "ease" }, { t: 2, v: 6, e: "ease" }, { t: 4, v: -6 }] } }] },
   { ...T("depth3dTitle", "3D Fly-In Title", "CHAPTER ONE", { font: "Didot", weight: 700, size: 120, uppercase: true, color: "#f4f1ea", glow: 0.5, glowColor: "#ffd9a0", letterSpacing: 0.25, shadow: 0 }, { in: "fade", out: "blurOut", inDur: 0.05, outDur: 0.5 }),
     motions: [{ name: "3D Fly In", anchor: "in", duration: 1, tracks: { z: [{ t: 0, v: 5, e: "cubicBezier 0.16 1 0.3 1" }, { t: 1, v: 0 }], rotX: [{ t: 0, v: 55, e: "cubicBezier 0.16 1 0.3 1" }, { t: 1, v: 0 }], opacity: [{ t: 0, v: 0 }, { t: 0.3, v: 1 }] } }] },
-  { ...T("tilt3dTitle", "3D Perspective Title", "DOOMSDAY", { font: "Arial Black", weight: 900, size: 160, uppercase: true, color: "#e8f6ff", glow: 0.8, glowColor: "#3fb6ff", extrude: 0.06, extrudeColor: "#0a2a4a", extrudeAngle: 90, letterSpacing: 0.02, shadow: 0 }, { in: "blurIn", out: "fade", inDur: 0.4 }),
+  { ...T("tilt3dTitle", "3D Perspective Title", "SHOWTIME", { font: "Arial Black", weight: 900, size: 160, uppercase: true, color: "#e8f6ff", glow: 0.8, glowColor: "#3fb6ff", extrude: 0.06, extrudeColor: "#0a2a4a", extrudeAngle: 90, letterSpacing: 0.02, shadow: 0 }, { in: "blurIn", out: "fade", inDur: 0.4 }),
     motions: [{ name: "3D Tilt", anchor: "loop", duration: 6, tracks: { rotX: [{ t: 0, v: 28 }, { t: 6, v: 22 }], rotY: [{ t: 0, v: -14, e: "ease" }, { t: 6, v: 10 }] } }] },
   T("goldTitle", "Gold Title", "KNEEL", { font: "Copperplate", weight: 700, size: 120, color: "#ffcf6a", glow: 0.55, glowColor: "#ffb020", letterSpacing: 0.3, uppercase: true }, { in: "blurIn", out: "fade" }),
 ];

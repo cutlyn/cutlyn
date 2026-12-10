@@ -19,7 +19,7 @@ export const OVERLAYS: OverlayPreset[] = [
   O("flareBlue", "Anamorphic Flare", "Blue cinematic streak flare", "Light", "flare", { color: "#9fd4ff", color2: "#3d7bff" }),
   O("flareWarm", "Sun Flare", "Warm sun flare with ghosts", "Light", "flare", { color: "#fff0c8", color2: "#ff9a3d", x: 0.25, y: 0.2 }),
   O("raysWhite", "Light Rays", "God rays from a point", "Light", "rays", { color: "#fff4dc", color2: "#9fb8ff", x: 0.5, y: 0.05, intensity: 0.8 }),
-  O("raysGreen", "Energy Rays", "Green magic light (Doom / Loki style)", "Light", "rays", { color: "#5dffb0", color2: "#0fa37a", x: 0.5, y: 0.45, intensity: 0.9, seed: 3 }),
+  O("raysGreen", "Energy Rays", "Green magic light for power-up moments", "Light", "rays", { color: "#5dffb0", color2: "#0fa37a", x: 0.5, y: 0.45, intensity: 0.9, seed: 3 }),
   O("burnOrange", "Film Burn", "Hot orange film burn from the side", "Film", "filmBurn", { color: "#ffcc66", color2: "#c21a00", speed: 1.2 }),
   O("burnRed", "Red Burn", "Deep red burn (great as a transition)", "Film", "filmBurn", { color: "#ff6b4a", color2: "#5a0000", angle: 1.57, seed: 5 }),
   O("dust", "Film Dust", "Specks, hairs and scratches", "Film", "dust", { color: "#ffffff", intensity: 0.8 }),

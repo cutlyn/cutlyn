@@ -7,6 +7,13 @@ import { repairProject } from "./repair";
 export const uid = (p = "") => p + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
 export const clipEnd = (c: Clip) => c.start + c.duration;
 
+/** Whether a track is switched off: hidden / muted, or another track of its group (pictures or sound) is soloed. */
+export function trackOff(p: Project, t: Track | undefined): boolean {
+  if (!t) return true;
+  const audio = t.kind === "audio";
+  if (audio ? t.muted : t.hidden) return true;
+  return !t.solo && p.tracks.some((x) => x.solo && (x.kind === "audio") === audio);
+}
 export function makeTrack(kind: TrackKind, name: string): Track { return { id: uid("t_"), kind, name, muted: false, hidden: false, locked: false }; }
 
 export function newProject(): Project {
@@ -55,6 +62,12 @@ interface State {
   removeEffect: (clipId: string, uid: string) => void;
   setLook: (target: string | "project", look: LookRef | null) => void;
   addTrack: (kind: TrackKind) => void;
+  /** move a track one place up (-1) or down (+1) in the layer list */
+  moveTrack: (id: string, dir: -1 | 1) => void;
+  /** delete a track and its clips */
+  removeTrack: (id: string) => void;
+  /** a copy of a track and its clips, placed just above it */
+  duplicateTrack: (id: string) => void;
   updateTrack: (id: string, patch: Partial<Track>) => void;
   select: (ids: string[], additive?: boolean) => void;
   notify: (text: string, kind?: "info" | "error" | "ok") => void;
@@ -168,6 +181,35 @@ export const useStore = create<State>((set, get) => ({
     p.tracks.splice(idx < 0 ? p.tracks.length : idx, 0, t);
   }),
   updateTrack: (id, patch) => get().commit((p) => { const t = p.tracks.find((x) => x.id === id); if (t) Object.assign(t, patch); }),
+  moveTrack: (id, dir) => get().commit((p) => {
+    const i = p.tracks.findIndex((x) => x.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= p.tracks.length) return;
+    [p.tracks[i], p.tracks[j]] = [p.tracks[j], p.tracks[i]];
+  }),
+  removeTrack: (id) => {
+    get().commit((p) => {
+      const gone = new Set(p.clips.filter((c) => c.trackId === id).map((c) => c.id));
+      p.clips = p.clips.filter((c) => !gone.has(c.id));
+      for (const c of p.clips) {
+        if (c.matte?.trackId === id) delete c.matte;
+        if (c.follow && gone.has(c.follow.clipId)) delete c.follow;
+        if (c.parent && gone.has(c.parent)) delete c.parent;
+      }
+      if (p.beatSourceClipId && gone.has(p.beatSourceClipId)) p.beatSourceClipId = null;
+      p.tracks = p.tracks.filter((t) => t.id !== id);
+    });
+    set({ selection: get().selection.filter((s) => get().project.clips.some((c) => c.id === s)) });
+  },
+  duplicateTrack: (id) => get().commit((p) => {
+    const i = p.tracks.findIndex((x) => x.id === id); if (i < 0) return;
+    const t = p.tracks[i]; const nt = { ...clone(t), id: uid("t_"), name: `${t.name} copy`, solo: false };
+    p.tracks.splice(i, 0, nt);
+    const ids = new Map<string, string>();
+    const copies = p.clips.filter((c) => c.trackId === id).map((c) => { const n = clone(c); n.id = uid("c_"); n.trackId = nt.id; ids.set(c.id, n.id); return n; });
+    // links between clips on the copied track point at the copies
+    for (const n of copies) { if (n.parent && ids.has(n.parent)) n.parent = ids.get(n.parent); if (n.follow && ids.has(n.follow.clipId)) n.follow = { ...n.follow, clipId: ids.get(n.follow.clipId)! }; }
+    p.clips.push(...copies);
+  }),
   select: (ids, additive = false) => set({ selection: additive ? Array.from(new Set([...get().selection, ...ids])) : ids }),
   notify: (text, kind = "info") => { const id = Date.now(); set({ toast: { id, text, kind } }); setTimeout(() => { if (get().toast?.id === id) set({ toast: null }); }, 3600); },
   updateText: (clipId, patch) => get().commit((p) => {

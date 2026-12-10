@@ -7,6 +7,7 @@ import { useStore } from "../state/store";
 import { listProjects, openFromLibrary, createProject, duplicateProject, renameProject, trashProject } from "../state/library";
 import { mediaUrl, importPaths, type LibEntry } from "../engine/media";
 import { TEMPLATES, applyTemplate, type Template } from "../presets/templates";
+import { findOverlay } from "../presets/overlays";
 import { TEXT_PRESETS } from "../presets/text";
 import { textCss, PacksTab } from "./Library";
 import { openProject, importDialog, routeDroppedPaths, importAlightAction } from "./actions";
@@ -101,8 +102,7 @@ function HomeView({ projects, onAll, refresh }: { projects: LibEntry[] | null; o
         ))}
       </div>
 
-      <div className="row-h"><h2><Sparkles size={16} />Start from a template</h2></div>
-      <div className="tpl-row">{TEMPLATES.map((t) => <TemplateCard key={t.id} t={t} />)}</div>
+      <Templates />
 
       <div className="row-h"><h2><Clock size={16} />Recent projects</h2>{(projects?.length || 0) > recent.length && <button className="btn sm ghost" onClick={onAll}>View all {projects!.length}</button>}</div>
       {projects === null ? <div className="muted">Loading…</div>
@@ -131,6 +131,24 @@ function EmptyProjects() {
   );
 }
 
+const TPL_TAGS = ["All", "Fan edit", "Lyrics", "Mood", "Story", "Social"] as const;
+function Templates() {
+  const [tag, setTag] = useState<(typeof TPL_TAGS)[number]>("All");
+  const [all, setAll] = useState(false);
+  const list = TEMPLATES.filter((t) => tag === "All" || t.tag === tag);
+  const shown = all ? list : list.slice(0, 6);
+  return (
+    <>
+      <div className="row-h">
+        <h2><Sparkles size={16} />Start from a template</h2>
+        <div className="tpl-tags">{TPL_TAGS.map((x) => <button key={x} className={"chip" + (tag === x ? " on" : "")} onClick={() => { setTag(x); setAll(false); }}>{x}</button>)}</div>
+        {list.length > 6 && <button className="btn sm ghost" onClick={() => setAll(!all)}>{all ? "Show less" : `See all ${list.length}`}</button>}
+      </div>
+      <div className="tpl-row">{shown.map((t) => <TemplateCard key={t.id} t={t} />)}</div>
+    </>
+  );
+}
+
 function TemplateCard({ t }: { t: Template }) {
   const preset = TEXT_PRESETS.find((x) => x.id === t.texts[0]?.preset);
   const portrait = t.height > t.width;
@@ -140,6 +158,7 @@ function TemplateCard({ t }: { t: Template }) {
         <div className={"tpl-frame" + (portrait ? " portrait" : t.width === t.height ? " square" : "")}>
           {preset && <span style={{ ...textCss({ ...preset, sample: t.texts[0].content }, 12), maxWidth: "92%" }}>{t.texts[0].content}</span>}
         </div>
+        {t.overlay && <span className="tpl-glow" style={{ background: `radial-gradient(circle at 75% 15%, ${findOverlay(t.overlay.id)?.data.color || "#fff"}, transparent 60%)` }} />}
         <span className="ratio">{ratioOf(t.width, t.height)}</span>
       </div>
       <div className="tpl-info"><div className="t">{t.name}</div><div className="d">{t.desc}</div></div>

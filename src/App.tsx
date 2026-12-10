@@ -5,6 +5,7 @@ import { Undo2, Redo2, Download, Wand2, Save, CheckCircle2, AlertCircle, Info, C
 import { VersionsDialog } from "./ui/Versions";
 import { ImportSummary } from "./ui/ImportSummary";
 import { ContextMenuHost } from "./ui/ContextMenu";
+import { GraphEditor } from "./ui/GraphEditor";
 import { AssistantPanel } from "./ui/Assistant";
 import { Guard } from "./ui/ErrorBoundary";
 import { copyEffects, pasteEffects } from "./ui/clipTools";
@@ -186,6 +187,7 @@ export function App() {
       {beatSyncOpen && <BeatSyncDialog />}
       {versionsOpen && <VersionsDialog />}
       <ImportSummary />
+      <GraphEditor />
       <ContextMenuHost />
       <SeparationStatus />
       <CaptionsStatus />

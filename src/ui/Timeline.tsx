@@ -4,7 +4,7 @@ import {
   MousePointer2, Scissors, Copy, Trash2, Magnet, Music2, Eye, EyeOff, Volume2, VolumeX, Lock, Unlock, ZoomIn, ZoomOut, Maximize2,
   Plus, Film, Type, AudioLines, Shuffle, Wand2, SplitSquareHorizontal, Shapes, Sun,
   Layers, Video } from "lucide-react";
-import { useStore, clipEnd, projectDuration } from "../state/store";
+import { useStore, clipEnd, projectDuration, trackOff } from "../state/store";
 import type { Clip, Media, Project, Track } from "../types";
 import { mediaUrl, peaks, onRuntimeChange, importPaths } from "../engine/media";
 import { srcTime, timelineBeats } from "../engine/time";
@@ -12,7 +12,7 @@ import { snapTime, cutAtBeats } from "../engine/beatsync";
 import { player } from "../engine/player";
 import { readDrag } from "./controls";
 import { applyItem } from "./actions";
-import { openClipMenu, openBackgroundMenu } from "./ContextMenu";
+import { openClipMenu, openBackgroundMenu, openMenu } from "./ContextMenu";
 import { findTransition } from "../state/packs";
 import { IS_WIN } from "../platform";
 
@@ -269,8 +269,24 @@ function TrackHead({ t, isBeatSrc }: { t: Track; isBeatSrc: boolean }) {
   const Icon = t.kind === "video" ? Film : t.kind === "text" ? Type : AudioLines;
   const [edit, setEdit] = useState(false);
   const stencil = useStore((s) => s.project.clips.some((c) => c.matte?.trackId === t.id));
+  const off = useStore((s) => trackOff(s.project, t));
+  const menu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const p = st.project; const i = p.tracks.findIndex((x) => x.id === t.id); const n = p.clips.filter((c) => c.trackId === t.id).length;
+    openMenu(e, [
+      { label: "Rename", onClick: () => setEdit(true) },
+      { label: t.solo ? "Stop solo" : t.kind === "audio" ? "Solo (hear only this)" : "Solo (show only this)", checked: !!t.solo, onClick: () => st.updateTrack(t.id, { solo: !t.solo }) },
+      { separator: true },
+      { label: "Move up", hint: t.kind !== "audio" ? "draws in front" : undefined, disabled: i <= 0, onClick: () => st.moveTrack(t.id, -1) },
+      { label: "Move down", disabled: i >= p.tracks.length - 1, onClick: () => st.moveTrack(t.id, 1) },
+      { label: "Duplicate track", onClick: () => st.duplicateTrack(t.id) },
+      ...(t.kind === "video" ? [{ label: t.front ? "Draw behind text" : "Draw in front of text", checked: !!t.front, onClick: () => st.updateTrack(t.id, { front: !t.front }) }] : []),
+      { separator: true },
+      { label: n ? `Delete track and its ${n} clip${n > 1 ? "s" : ""}` : "Delete track", danger: true, onClick: () => { st.removeTrack(t.id); st.notify("Track deleted. Undo brings it back"); } },
+    ]);
+  };
   return (
-    <div className="th" style={{ height: LANE_H[t.kind] }}>
+    <div className={"th" + (off ? " off" : "") + (t.solo ? " solo" : "")} style={{ height: LANE_H[t.kind] }} onContextMenu={menu}>
       <div className="nm" onDoubleClick={() => setEdit(true)}>
         <span className="dot" style={{ background: color }} /><Icon size={13} color="var(--muted)" />
         {edit ? <input className="input" autoFocus defaultValue={t.name} style={{ height: 22, padding: "0 4px" }} onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
@@ -281,6 +297,7 @@ function TrackHead({ t, isBeatSrc }: { t: Track; isBeatSrc: boolean }) {
       {t.kind === "audio"
         ? <button className={"icon-btn sm"} title={t.muted ? "Unmute" : "Mute"} onClick={() => st.updateTrack(t.id, { muted: !t.muted })}>{t.muted ? <VolumeX size={14} color="var(--err)" /> : <Volume2 size={14} />}</button>
         : <button className="icon-btn sm" title={t.hidden ? "Show" : "Hide"} onClick={() => st.updateTrack(t.id, { hidden: !t.hidden })}>{t.hidden ? <EyeOff size={14} color="var(--err)" /> : <Eye size={14} />}</button>}
+      <button className={"icon-btn sm solo-btn" + (t.solo ? " on" : "")} title={t.solo ? "Stop solo" : t.kind === "audio" ? "Solo: hear only this track" : "Solo: show only this track"} onClick={() => st.updateTrack(t.id, { solo: !t.solo })}>S</button>
       <button className="icon-btn sm" title={t.locked ? "Unlock" : "Lock"} onClick={() => st.updateTrack(t.id, { locked: !t.locked })}>{t.locked ? <Lock size={13} color="var(--warn)" /> : <Unlock size={13} />}</button>
     </div>
   );

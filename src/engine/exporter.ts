@@ -1,5 +1,5 @@
 import type { Clip, ExportSettings, Project } from "../types";
-import { clipEnd, projectDuration, useStore } from "../state/store";
+import { clipEnd, projectDuration, useStore, trackOff } from "../state/store";
 import { Compositor } from "./compositor";
 import { srcTime } from "./time";
 import { images, mediaUrl, playable, audioBuffers, loadAudio } from "./media";
@@ -42,7 +42,7 @@ export async function audioPlan(p: Project, r0: number, r1: number) {
   for (const c of p.clips) {
     if (c.kind !== "audio" && c.kind !== "video") continue;
     const tr = p.tracks.find((t) => t.id === c.trackId); const m = p.media.find((x) => x.id === c.mediaId);
-    if (!tr || tr.muted || c.muted || c.volume <= 0 || !m || !m.hasAudio) continue;
+    if (!tr || trackOff(p, tr) || c.muted || c.volume <= 0 || !m || !m.hasAudio) continue;
     if ((c.ramp !== "none" || c.freeze !== undefined) && c.kind === "video") continue; // ramped video audio is muted (it would warble)
     const v0 = Math.max(c.start, r0), v1 = Math.min(clipEnd(c), r1); if (v1 - v0 < 0.01) continue;
     if (hasAudioFx(c)) { // rendered here with the same effects as the preview, then mixed like any other sound
