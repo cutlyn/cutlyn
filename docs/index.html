@@ -231,6 +231,82 @@ footer .wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 footer .links{margin-left:auto;display:flex;gap:22px}
 footer a:hover{color:var(--text)}
 
+
+/* scroll progress */
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--loop);background-size:200% 100%;animation:slide 4s linear infinite;z-index:60;box-shadow:0 0 12px rgba(124,92,255,.8)}
+
+/* "just added" */
+.new-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+.new-grid .card.tall{grid-row:span 2}
+.badge-new{display:inline-block;vertical-align:middle;margin-left:8px;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.04em;padding:4px 9px;border-radius:99px;background:rgba(60,255,158,.12);color:#3cff9e;border:1px solid rgba(60,255,158,.3)}
+/* green screen: a green backdrop wipes away to reveal a scene behind the subject */
+.v-gs{background:linear-gradient(180deg,#160a33,#3b1460 55%,#ff6a3d 100%)}
+.v-gs .stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 55%,#fff,transparent),radial-gradient(1px 1px at 40% 60%,#fff,transparent),radial-gradient(1px 1px at 10% 75%,#fff,transparent)}
+.v-gs .sun{position:absolute;left:50%;bottom:-40px;width:120px;height:120px;margin-left:-60px;border-radius:50%;background:radial-gradient(circle,#ffd36b,#ff6a3d 60%,transparent 70%)}
+.v-gs .green{position:absolute;inset:0;background:#1fae4a;clip-path:inset(0 0 0 var(--wipe,0%))}
+.v-gs .who{position:absolute;left:50%;bottom:0;width:54px;height:86px;margin-left:-27px}
+.v-gs .who::before{content:"";position:absolute;left:50%;top:0;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#ffb27a}
+.v-gs .who::after{content:"";position:absolute;left:0;right:0;bottom:0;height:54px;border-radius:24px 24px 4px 4px;background:linear-gradient(180deg,#7c5cff,#4b2fd6)}
+.v-gs .edge{position:absolute;top:0;bottom:0;left:var(--wipe,0%);width:2px;background:#fff;box-shadow:0 0 14px #fff,0 0 30px #3cff9e}
+/* upscale: blocky → sharp, with a moving divider */
+.v-up canvas{position:absolute;inset:0;width:100%;height:100%}
+.v-up canvas.lo{image-rendering:pixelated;filter:blur(1.2px) saturate(.85)}
+.v-up .div{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 14px #3ec5ff}
+.v-up .lbl{position:absolute;bottom:8px;font:600 10px Inter,system-ui,sans-serif;letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff}
+/* character finder: abstract faces get scanned, the match lights up and its shots fly to a timeline */
+.v-cf{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:14px 16px}
+.v-cf .faces{display:flex;gap:10px;justify-content:center}
+.v-cf .f{position:relative;width:34px;height:34px;border-radius:50%;background:var(--fc);box-shadow:inset 0 -9px 0 rgba(0,0,0,.25);transition:transform .25s,box-shadow .25s,opacity .25s}
+.v-cf .f::before,.v-cf .f::after{content:"";position:absolute;top:13px;width:4px;height:4px;border-radius:50%;background:#111}
+.v-cf .f::before{left:10px}.v-cf .f::after{right:10px}
+.v-cf .f.scan{box-shadow:0 0 0 2px #3ec5ff,0 0 16px #3ec5ff}
+.v-cf .f.hit{transform:scale(1.18);box-shadow:0 0 0 2px #3cff9e,0 0 22px #3cff9e}
+.v-cf .f.dim{opacity:.35}
+.v-cf .lane{height:22px;border-radius:6px;background:rgba(255,255,255,.04);position:relative;overflow:hidden}
+.v-cf .lane i{position:absolute;top:3px;bottom:3px;border-radius:4px;background:linear-gradient(180deg,#3cff9e,#1d9e62);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.v-cf .lane i.on{transform:none}
+/* ducking: voice bars push the music level down */
+.v-duck{padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.v-duck .row{display:flex;align-items:center;gap:10px;font:600 10px Inter,system-ui,sans-serif;letter-spacing:.08em;color:#7a8092;text-transform:uppercase}
+.v-duck .row span{width:44px}
+.v-duck canvas{flex:1;height:38px}
+/* keyframe graph */
+.v-graph svg{position:absolute;inset:0;width:100%;height:100%}
+.v-graph .k{fill:#fff;stroke:#7c5cff;stroke-width:2}
+/* motion tracking */
+.v-track .obj{position:absolute;width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#ff4fd8,#7c5cff)}
+.v-track .box{position:absolute;width:42px;height:42px;border:1.5px dashed #3cff9e;border-radius:6px}
+.v-track .txt{position:absolute;font:700 12px "Space Grotesk",Inter,sans-serif;color:#fff;text-shadow:0 0 10px #7c5cff;white-space:nowrap}
+.v-track svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* how it works */
+.steps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:64px}
+.steps .line{position:absolute;left:8%;right:8%;top:38px;height:2px;background:rgba(255,255,255,.07)}
+.steps .line i{position:absolute;inset:0;background:var(--grad);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.step{position:relative;text-align:center;padding:0 10px}
+.step .n{position:relative;z-index:1;width:76px;height:76px;margin:0 auto 22px;border-radius:24px;display:grid;place-items:center;font:700 28px "Space Grotesk",Inter,sans-serif;
+  background:#10131c;border:1px solid var(--line);transition:all .5s cubic-bezier(.2,.8,.2,1)}
+.step.lit .n{background:var(--grad);border-color:transparent;box-shadow:0 14px 40px -10px rgba(124,92,255,.8);transform:translateY(-4px) rotate(-4deg)}
+.step h3{font-size:22px;margin-bottom:8px}
+.step p{color:var(--mute);font-size:15px}
+
+/* faq */
+.faq{max-width:780px;margin:50px auto 0}
+.faq details{margin:0;border:1px solid var(--line);border-radius:16px;padding:0;background:rgba(255,255,255,.02);margin-bottom:12px;overflow:hidden;transition:border-color .3s,background .3s}
+.faq details[open]{border-color:rgba(124,92,255,.4);background:rgba(124,92,255,.05)}
+.faq summary{list-style:none;cursor:pointer;padding:20px 24px;font:600 17px "Space Grotesk",Inter,sans-serif;color:var(--text);display:flex;align-items:center;gap:14px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--b);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq .a{padding:0 24px 20px;color:var(--mute);font-size:15px;line-height:1.7;animation:faqIn .35s ease}
+@keyframes faqIn{from{opacity:0;transform:translateY(-6px)}}
+
+/* headline scramble + magnetic buttons */
+.scr{display:inline-block}
+.btn.mag{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s}
+
+@media (max-width:980px){.new-grid{grid-template-columns:1fr 1fr}.new-grid .card.tall{grid-row:auto}.steps{grid-template-columns:1fr}.steps .line{display:none}}
+@media (max-width:620px){.new-grid{grid-template-columns:1fr}}
 @media (max-width:980px){
   .hero-grid{grid-template-columns:1fr}.mock{transform:none}
   .grid{grid-template-columns:1fr 1fr}.card.wide{grid-column:span 2}
@@ -241,15 +317,16 @@ footer a:hover{color:var(--text)}
   .grid{grid-template-columns:1fr}.card.wide{grid-column:auto}
   .mock .body{grid-template-columns:1fr 150px 1fr}.side .chip{font-size:9px;padding:5px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.show{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.show{transform:none}.step .n{background:var(--grad)}}
 </style>
 </head>
 <body>
 <div id="glow"></div>
+<div id="prog"></div>
 
 <nav id="nav"><div class="wrap">
   <a class="brand" href="#"><img src="assets/icon.png" alt="">Cutlyn</a>
-  <div class="links"><a href="#features">Features</a><a href="#free">Free</a><a href="#download">Download</a><a class="gh" href="#" data-gh>GitHub</a></div>
+  <div class="links"><a href="#features">Features</a><a href="#new">New</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="#download">Download</a><a class="gh" href="#" data-gh>GitHub</a></div>
   <a class="btn primary sm" href="#download">Download</a>
 </div></nav>
 
@@ -344,7 +421,48 @@ footer a:hover{color:var(--text)}
     </div>
 
     <div class="show reveal" id="show"><img src="assets/home.jpg" alt="Cutlyn's home screen with templates" loading="lazy"></div>
-    <p class="small reveal" style="text-align:center;margin-top:18px">Also: keyframes, masks, motion tracking, speed ramps, smooth slow-mo, LUTs, Alight Motion preset import, project versions and 4K export.</p>
+    <p class="small reveal" style="text-align:center;margin-top:18px">Also: masks, speed ramps, smooth slow-mo, 3D layers and camera moves, subject cutout, LUTs, Alight Motion preset import, 30+ templates, project versions and 4K export.</p>
+  </div>
+</section>
+
+<section id="new">
+  <div class="wrap">
+    <div class="reveal"><div class="eyebrow">Just added</div>
+    <h2><span class="scr" data-scr="New tools for">New tools for</span> <span class="grad">cleaner edits.</span></h2>
+    <p class="sub">Find every shot of a character, rescue blurry clips, drop in green-screen effects and keep movie lines clear over the music. The AI parts run on your own computer.</p></div>
+    <div class="new-grid">
+      <div class="card reveal">
+        <div class="viz v-cf" id="vCf"><div class="faces"></div><div class="lane"></div></div>
+        <h3>Character finder <span class="badge-new">New</span></h3><p>Cutlyn looks through all your clips, groups the faces into people, and lists every shot of the one you pick. One click adds them all.</p></div>
+      <div class="card reveal">
+        <div class="viz v-up" id="vUp"><canvas class="hi"></canvas><canvas class="lo"></canvas><div class="div"></div><span class="lbl" style="left:8px">360p</span><span class="lbl" style="right:8px">1080p</span></div>
+        <h3>AI upscale <span class="badge-new">New</span></h3><p>Got a blurry 360p clip? An AI model redraws it at 1080p with crisper edges and faces. It runs on your computer.</p></div>
+      <div class="card reveal">
+        <div class="viz v-gs" id="vGs"><div class="stars"></div><div class="sun"></div><div class="green"></div><div class="who"></div><div class="edge"></div></div>
+        <h3>Green screen <span class="badge-new">New</span></h3><p>Remove a green or blue background in one click. It comes with soft edges and no green glow, so overlays, lightning and portals sit right in your shot.</p></div>
+      <div class="card reveal">
+        <div class="viz v-duck" id="vDuck"><div class="row"><span>Voice</span><canvas></canvas></div><div class="row"><span>Music</span><canvas></canvas></div></div>
+        <h3>Auto-ducking <span class="badge-new">New</span></h3><p>The song dips while someone talks and comes back up when they stop, so every movie line stays clear.</p></div>
+      <div class="card reveal">
+        <div class="viz v-graph" id="vGraph"><svg viewBox="0 0 300 130" preserveAspectRatio="none"></svg></div>
+        <h3>Keyframe graph</h3><p>Shape every move with curves, like in After Effects: drag the keys, choose an easing and see exactly how it moves.</p></div>
+      <div class="card reveal">
+        <div class="viz v-track" id="vTrack"><svg></svg><div class="obj"></div><div class="box"></div><div class="txt">✦ HIM</div></div>
+        <h3>Pick-what-to-track</h3><p>Draw a box around anything and text or stickers stick to it as it moves. If the tracking drifts, fix it from that point.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="reveal" style="text-align:center"><div class="eyebrow">How it works</div>
+    <h2>From clips to <span class="grad">a finished edit.</span></h2></div>
+    <div class="steps" id="steps">
+      <div class="line"><i></i></div>
+      <div class="step"><div class="n">1</div><h3>Drop in clips and a song</h3><p>From your files or a link. Cutlyn finds the beats, the drops and the lyrics.</p></div>
+      <div class="step"><div class="n">2</div><h3>Let the music edit</h3><p>Beat sync, a template or the assistant does the first cut. Then make it yours with effects, text and colour.</p></div>
+      <div class="step"><div class="n">3</div><h3>Export, no watermark</h3><p>Up to 4K at 60 fps, sized for TikTok, Reels or Shorts. It's ready to post.</p></div>
+    </div>
   </div>
 </section>
 
@@ -358,6 +476,21 @@ footer a:hover{color:var(--text)}
       <div class="reveal"><b class="grad">4K</b><span>exports at up to 60 fps, no watermark</span></div>
       <div class="reveal"><b class="grad">100+</b><span>effects, transitions and looks</span></div>
       <div class="reveal"><b class="grad">100%</b><span>on your computer: no uploads</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="reveal" style="text-align:center"><div class="eyebrow">Questions</div>
+    <h2>Good to <span class="grad">know.</span></h2></div>
+    <div class="faq reveal">
+      <details><summary>Is it really free?</summary><div class="a">Yes. Every feature is free with no watermark, no trial and no account. Cutlyn is open source, so anyone can check the code on GitHub.</div></details>
+      <details><summary>Do my clips get uploaded anywhere?</summary><div class="a">No. Editing, exporting, beat detection, captions, voice split, upscaling, cutouts and the character finder all run on your computer. The only exception is the AI assistant: if you turn it on with your own Claude key, your requests and preview frames go to Claude so it can help.</div></details>
+      <details><summary>Will it run on my computer?</summary><div class="a">Macs with macOS 12 or newer (Apple silicon or Intel), and 64-bit Windows 10 or 11. On computers with 4–6 GB of memory, Cutlyn switches to a lighter mode by itself so it stays smooth.</div></details>
+      <details><summary>What do I need for the AI assistant?</summary><div class="a">An Anthropic API key, which you paste in once. Cutlyn stores it encrypted on your computer. Everything else in Cutlyn works without it.</div></details>
+      <details><summary>Can I use my Alight Motion presets?</summary><div class="a">Yes. You can import Alight Motion preset files and packs, and Cutlyn turns them into its own transitions, motions and effects.</div></details>
+      <details><summary>How do I get updates?</summary><div class="a">Cutlyn checks for a new version when it starts and shows a button to download it.</div></details>
     </div>
   </div>
 </section>
@@ -454,7 +587,7 @@ const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecti
 document.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 3) * 0.08 + "s"; io.observe(el); });
 
 // ---- marquee ----
-const words = ["Beat sync", "Lyric cuts", "Bass zoom", "Colour match", "Kick shake", "Voice split", "Auto captions", "Speed ramps", "Motion tracking", "Smooth slow-mo", "RGB split", "4K export", "Alight presets", "Masks", "LUTs"];
+const words = ["Beat sync", "Lyric cuts", "Character finder", "Bass zoom", "Green screen", "Colour match", "AI upscale", "Kick shake", "Auto-ducking", "Voice split", "Auto captions", "Keyframe graph", "Speed ramps", "Motion tracking", "Smooth slow-mo", "RGB split", "4K export", "Alight presets", "Masks", "LUTs"];
 document.getElementById("mq").innerHTML = [...words, ...words].map(w => `<span>${w}</span><b>✦</b>`).join("");
 
 // ---- a fake song: 128 BPM, kicks on every beat, a drop every 16 beats ----
@@ -554,6 +687,103 @@ function frame(now) {
   if (!reduce) requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// ---- scroll progress + "how it works" line ----
+const prog = document.getElementById("prog"), steps = document.getElementById("steps");
+const stepEls = [...steps.querySelectorAll(".step")], stepLine = steps.querySelector(".line i");
+function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  const r = steps.getBoundingClientRect(); const p = Math.max(0, Math.min(1, (innerHeight * .75 - r.top) / (r.height + innerHeight * .25)));
+  stepLine.style.setProperty("--p", reduce ? 1 : p);
+  stepEls.forEach((el, i) => el.classList.toggle("lit", reduce || p >= i / (stepEls.length - 1) - 0.02));
+}
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+// ---- headlines that scramble into place when they appear ----
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*+-/<>";
+function scramble(el) {
+  const final = el.dataset.scr || el.textContent; let f = 0; const total = 22;
+  const tick = () => { f++;
+    el.textContent = [...final].map((ch, i) => ch === " " || i < (f / total) * final.length ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join("");
+    if (f < total) requestAnimationFrame(tick); else el.textContent = final; };
+  tick();
+}
+if (!reduce) {
+  const sio = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { scramble(e.target); sio.unobserve(e.target); } }), { threshold: .6 });
+  document.querySelectorAll("[data-scr]").forEach(el => sio.observe(el));
+}
+
+// ---- magnetic buttons ----
+if (!reduce && matchMedia("(pointer:fine)").matches) document.querySelectorAll(".btn.primary").forEach(b => {
+  b.classList.add("mag");
+  b.addEventListener("pointermove", (e) => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px, ${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+  b.addEventListener("pointerleave", () => b.style.transform = "");
+});
+
+// ---- "just added" demos (all drawn here: no real footage) ----
+const vGs = document.getElementById("vGs");
+const vUp = document.getElementById("vUp"), upHi = vUp.querySelector(".hi"), upLo = vUp.querySelector(".lo"), upDiv = vUp.querySelector(".div");
+function drawScene(c, w, h) { // a little skyline at dusk, the "clip" for the upscale demo
+  const x = c.getContext("2d"); c.width = w; c.height = h;
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#1a1050"); g.addColorStop(.6, "#c2407a"); g.addColorStop(1, "#ffb05a"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = "#ffe3a1"; x.beginPath(); x.arc(w * .7, h * .62, h * .16, 0, 7); x.fill();
+  for (let i = 0; i < 14; i++) { const bw = w / 14, bh = h * (.25 + .45 * rnd(i + 3)); x.fillStyle = "#0b0820"; x.fillRect(i * bw, h - bh, bw - Math.max(1, w / 300), bh);
+    x.fillStyle = "#ffd36b"; for (let k = 0; k < 6; k++) if (rnd(i * 9 + k) > .55) x.fillRect(i * bw + bw * .25 + (k % 2) * bw * .3, h - bh + 6 + Math.floor(k / 2) * h * .08, Math.max(1, bw * .14), Math.max(1, h * .03)); }
+  x.font = `700 ${Math.round(h * .17)}px Space Grotesk, sans-serif`; x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText("CITY NIGHTS", w / 2, h * .3);
+}
+function sizeUp() { const r = vUp.getBoundingClientRect(); drawScene(upHi, Math.round(r.width * (devicePixelRatio || 1)), Math.round(r.height * (devicePixelRatio || 1))); drawScene(upLo, Math.round(r.width / 7), Math.round(r.height / 7)); }
+sizeUp(); addEventListener("resize", sizeUp);
+const vCf = document.getElementById("vCf"), cfFaces = vCf.querySelector(".faces"), cfLane = vCf.querySelector(".lane");
+const FACE = ["#ffb27a", "#c68a5e", "#f2c9a0", "#8d5a3c", "#ffd1b0", "#a8714c"];
+FACE.forEach(c => { const d = document.createElement("div"); d.className = "f"; d.style.setProperty("--fc", c); cfFaces.appendChild(d); });
+const cfEls = [...cfFaces.children], cfShots = [[2, 10], [16, 9], [31, 14], [52, 8], [66, 12], [83, 11]];
+cfShots.forEach(([l, w]) => { const i = document.createElement("i"); i.style.left = l + "%"; i.style.width = w + "%"; cfLane.appendChild(i); });
+const cfBars = [...cfLane.children];
+const vDuck = document.getElementById("vDuck"), [dVoice, dMusic] = vDuck.querySelectorAll("canvas");
+const talkAt = (u) => (u > .22 && u < .48) || (u > .62 && u < .8);  // where someone talks, as a fraction of the loop
+const vGraph = document.getElementById("vGraph").querySelector("svg");
+const vTrack = document.getElementById("vTrack"), tObj = vTrack.querySelector(".obj"), tBox = vTrack.querySelector(".box"), tTxt = vTrack.querySelector(".txt"), tSvg = vTrack.querySelector("svg");
+const trail = [];
+function demo(t) {
+  // green screen: the green wipes off, holds, comes back
+  const gsU = (t % 5) / 5, wipe = gsU < .35 ? gsU / .35 : gsU < .75 ? 1 : 1 - (gsU - .75) / .25;
+  const e = wipe < .5 ? 2 * wipe * wipe : 1 - Math.pow(-2 * wipe + 2, 2) / 2;
+  vGs.style.setProperty("--wipe", (e * 100).toFixed(1) + "%");
+  // upscale: the divider sweeps back and forth
+  const up = .5 + .42 * Math.sin(t * .9); upLo.style.clipPath = `inset(0 ${(100 - up * 100).toFixed(1)}% 0 0)`; upDiv.style.left = (up * 100).toFixed(1) + "%";
+  // character finder: scan the faces, pick one, its shots pop onto the timeline
+  const cf = t % 6, si = Math.floor(cf / .35);
+  cfEls.forEach((f, i) => { f.classList.toggle("scan", cf < 2.1 && si % 6 === i); f.classList.toggle("hit", cf >= 2.1 && i === 3); f.classList.toggle("dim", cf >= 2.1 && i !== 3); });
+  cfBars.forEach((b, i) => b.classList.toggle("on", cf >= 2.4 + i * .3 && cf < 5.6));
+  // ducking: voice blobs, the music level dips under them
+  const dpr = devicePixelRatio || 1;
+  for (const [c, voice] of [[dVoice, true], [dMusic, false]]) {
+    const r = c.getBoundingClientRect(); if (c.width !== Math.round(r.width * dpr)) { c.width = r.width * dpr; c.height = r.height * dpr; }
+    const x = c.getContext("2d"), W = c.width, H = c.height, n = Math.floor(W / (4 * dpr)), off = (t * .12) % 1; x.clearRect(0, 0, W, H);
+    for (let i = 0; i < n; i++) {
+      const u = (i / n + off) % 1; let a;
+      if (voice) a = talkAt(u) ? .25 + .7 * Math.abs(Math.sin(u * 90 + i)) * (.5 + .5 * rnd(i)) : .03;
+      else { let d = 0; for (let k = -6; k <= 6; k++) d = Math.max(d, talkAt((u + k * .006 + 1) % 1) ? 1 : 0); a = (.45 + .4 * Math.exp(-((u * 32) % 1) * 4)) * (d ? .32 : 1); }
+      x.fillStyle = voice ? "#ff4fd8" : (a < .4 ? "#3ec5ff" : "#7c5cff"); const h = a * H; x.fillRect(i * 4 * dpr, (H - h) / 2, 2.5 * dpr, h);
+    }
+  }
+  // keyframe graph: an eased curve with a dot riding it
+  const k = (t % 3) / 3, ease = (q) => q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+  if (!vGraph.dataset.ok) { vGraph.dataset.ok = 1; let d = "M20 110";
+    for (let i = 1; i <= 40; i++) { const q = i / 40; d += ` L${20 + q * 260} ${110 - ease(q) * 90}`; }
+    vGraph.innerHTML = `<path d="M20 110 L280 110 M20 20 L20 110" stroke="rgba(255,255,255,.08)" fill="none"/><path d="${d}" stroke="url(#gg)" stroke-width="3" fill="none"/>
+      <defs><linearGradient id="gg"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#3ec5ff"/></linearGradient></defs>
+      <line x1="20" y1="110" x2="95" y2="110" stroke="#ffd54a" stroke-dasharray="3 3"/><line x1="280" y1="20" x2="205" y2="20" stroke="#ffd54a" stroke-dasharray="3 3"/>
+      <circle class="k" cx="20" cy="110" r="5"/><circle class="k" cx="280" cy="20" r="5"/><circle cx="95" cy="110" r="3.5" fill="#ffd54a"/><circle cx="205" cy="20" r="3.5" fill="#ffd54a"/>
+      <circle id="gDot" r="6" fill="#ff4fd8" style="filter:drop-shadow(0 0 6px #ff4fd8)"/>`; }
+  const dot = vGraph.querySelector("#gDot"); dot.setAttribute("cx", 20 + k * 260); dot.setAttribute("cy", 110 - ease(k) * 90);
+  // tracking: an object wanders, the box and the text follow it, leaving a path
+  const r = vTrack.getBoundingClientRect(), ox = r.width * (.5 + .34 * Math.sin(t * 1.1)), oy = r.height * (.5 + .28 * Math.sin(t * 1.7 + 1));
+  tObj.style.transform = `translate(${ox - 13}px, ${oy - 13}px) rotate(${t * 40}deg)`; tBox.style.transform = `translate(${ox - 21}px, ${oy - 21}px)`; tTxt.style.transform = `translate(${ox + 26}px, ${oy - 34}px)`;
+  trail.push([ox, oy]); if (trail.length > 40) trail.shift();
+  tSvg.innerHTML = `<polyline points="${trail.map(p => p.join(",")).join(" ")}" fill="none" stroke="rgba(60,255,158,.5)" stroke-width="2" stroke-dasharray="4 4"/>`;
+}
+(function loop(now) { demo((now - t0) / 1000); if (!reduce) requestAnimationFrame(loop); })(performance.now());
 </script>
 </body>
 </html>
