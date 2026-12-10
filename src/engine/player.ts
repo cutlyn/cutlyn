@@ -5,6 +5,7 @@ import { Compositor } from "./compositor";
 import { srcTime, rateAt } from "./time";
 import { audioBuffers, audioCtx, images, mediaUrl, playable, onRuntimeChange } from "./media";
 import { buildFx, hasAudioFx, fadeGain } from "./audiofx";
+import { duckCurve, roleOf, dipsIn, scheduleDuck } from "./ducking";
 import { logError } from "../ui/ErrorBoundary";
 
 /** Preview engine: keeps one <video> per visible clip in sync with the timeline, renders through the GPU compositor,
@@ -250,6 +251,7 @@ class Player {
   }
   private scheduleAudio(t: number) {
     const ctx = audioCtx(); const p = useStore.getState().project; const base = this.clock.ctx0;
+    const duck = duckCurve(p);
     for (const c of p.clips) {
       if (c.kind !== "audio" && c.kind !== "video") continue;
       const tr = p.tracks.find((x) => x.id === c.trackId); if (!tr || trackOff(p, tr) || c.muted || c.volume <= 0) continue;
@@ -262,8 +264,14 @@ class Player {
       const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = c.speed;
       const g = ctx.createGain(); src.connect(g);
       const clipStartCtx = base + (c.start - t);
-      if (hasAudioFx(c)) { this.fxNodes.push(g, ...buildFx(ctx, g, ctx.destination, c.audioFx!, clipStartCtx, local, c.duration)); }
-      else g.connect(ctx.destination);
+      // music under voices goes through one more gain that dips while they talk
+      let out: AudioNode = ctx.destination;
+      if (duck && roleOf(p, c) === "music" && dipsIn(duck, startAt, clipEnd(c))) {
+        const dg = ctx.createGain(); dg.connect(ctx.destination); this.fxNodes.push(dg); out = dg;
+        scheduleDuck(dg.gain, duck, startAt, clipEnd(c), (T) => base + (T - t));
+      }
+      if (hasAudioFx(c)) { this.fxNodes.push(g, ...buildFx(ctx, g, out, c.audioFx!, clipStartCtx, local, c.duration)); }
+      else g.connect(out);
       // volume and fades, scheduled on the audio clock
       fadeGain(g.gain, c, local, c.duration, clipStartCtx, when);
       src.start(when, offset, Math.max(0.01, dur));

@@ -223,6 +223,8 @@ export interface Clip {
   curve?: [number, number][];
   /** sound effects (reverb, bass, muffled, echo, 8D…) */
   audioFx?: AudioFx;
+  /** for auto-ducking: is this clip's sound music (gets quieter) or a voice (makes the music quieter)? unset = guess */
+  audioRole?: "music" | "voice" | "none";
   /** a freeze frame: always shows this source time */
   freeze?: number;
   /** plays backwards: the clip's media is a reversed copy of `mediaId`; time t in the copy is source time `end − t` */
@@ -248,6 +250,8 @@ export interface FollowInfo { clipId: string; ref: [number, number]; amount?: nu
 export interface Project {
   /** how much 3D cards darken as they turn away from the camera (0 = off, default 0.6) */
   light3d?: number;
+  /** auto-ducking: the music gets quieter (by `amount` dB) while voices or dialogue are heard */
+  duck?: { on: boolean; amount: number };
   version: 1; id: string; createdAt?: number; updatedAt?: number; name: string; width: number; height: number; fps: number; background: string;
   tracks: Track[]; clips: Clip[]; media: Media[]; look: LookRef | null; adjust: Partial<Adjust>;
   beatSourceClipId: string | null; markers: number[];

@@ -65,3 +65,5 @@ Object.assign((window as any).__cw, { react, colormatch, lyrics });
 import * as upscale from "./ui/Upscale";
 import * as characters from "./ui/Characters";
 Object.assign((window as any).__cw, { upscale, characters });
+import * as ducking from "./engine/ducking";
+Object.assign((window as any).__cw, { ducking });

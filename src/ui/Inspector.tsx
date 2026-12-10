@@ -32,6 +32,7 @@ import { OverlaySection } from "./Overlays";
 import { startPicking, canTrack, clearTrack, addFollowingText, followTrack, useTracking } from "./Tracking";
 import { cutoutSubject, canCutout, useCutout } from "./Cutout";
 import { UpscaleSection } from "./Upscale";
+import { DUCK_DEFAULT, roleOf } from "../engine/ducking";
 import { openCharacters } from "./Characters";
 import { ColorToolsSection } from "./ColorTools";
 import { ColorMatchSection } from "./ColorMatch";
@@ -170,6 +171,7 @@ function VisualInspector({ c, adv }: { c: Clip; adv: boolean }) {
           <div className="row"><label>Mute</label><Toggle on={c.muted} onChange={(v) => commitClip(c.id, (x) => { x.muted = v; })} /></div>
           {!c.muted && <Slider label="Volume" value={c.volume} min={0} max={2} step={0.01} fmt={(v) => `${Math.round(v * 100)}%`} onLive={(v) => liveClip(c.id, (x) => { x.volume = v; })} />}
           {(c.ramp !== "none" || c.freeze !== undefined) && <p className="hint">Audio is muted on speed-ramped and frozen clips.</p>}
+          <DuckRole c={c} />
         </Section>
       )}
       {c.kind === "video" && media?.hasAudio && !c.muted && c.ramp === "none" && c.freeze === undefined && <AudioFxSection c={c} />}
@@ -683,6 +685,7 @@ function AudioInspector({ c, adv }: { c: Clip; adv: boolean }) {
         <Slider label="Fade in" value={c.fadeIn} min={0} max={Math.min(5, c.duration)} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeIn = v; })} />
         <Slider label="Fade out" value={c.fadeOut} min={0} max={Math.min(5, c.duration)} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeOut = v; })} />
         <div className="row"><label>Mute</label><Toggle on={c.muted} onChange={(v) => commitClip(c.id, (x) => { x.muted = v; })} /></div>
+          <DuckRole c={c} />
       </Section>
       <AudioFxSection c={c} />
       <SeparateSection c={c} />
@@ -729,6 +732,35 @@ function SeparateSection({ c }: { c: Clip }) {
 
 // ------------------------------------------------------------------ project
 const ASPECTS = [{ l: "9:16", w: 1080, h: 1920, n: "TikTok" }, { l: "16:9", w: 1920, h: 1080, n: "YouTube" }, { l: "1:1", w: 1080, h: 1080, n: "Square" }, { l: "4:5", w: 1080, h: 1350, n: "Feed" }];
+/** Auto-ducking: music gets quieter while voices are heard. */
+function DuckSection() {
+  const d = useStore((s) => s.project.duck) || DUCK_DEFAULT;
+  const p = useStore((s) => s.project);
+  const voices = p.clips.filter((c) => (c.kind === "audio" || c.kind === "video") && !c.muted && roleOf(p, c) === "voice" && p.media.find((m) => m.id === c.mediaId)?.hasAudio).length;
+  const set = (fn: (x: { on: boolean; amount: number }) => void, live = false) => (live ? S().live : S().commit)((P) => { P.duck = { ...DUCK_DEFAULT, ...P.duck }; fn(P.duck); });
+  return (
+    <Section title="Auto-ducking" icon={<AudioLines size={14} />} defaultOpen={d.on}>
+      <div className="row"><label>Lower music under voices</label><Toggle on={d.on} onChange={(v) => set((x) => { x.on = v; })} /></div>
+      {d.on && <Slider label="How much quieter" value={d.amount} min={3} max={30} step={1} fmt={(v) => `${Math.round(v)} dB`} onLive={(v) => set((x) => { x.amount = v; }, true)} />}
+      <p className="hint">{d.on
+        ? voices ? `The music dips while someone talks in your ${voices} voice clip${voices === 1 ? "" : "s"} (movie dialogue, voice lines), then comes back up.` : "Add a clip with talking in it (a movie line or voice-over) and the music will dip under it."
+        : "Movie lines and voice-overs stay clear: the song gets quieter only while someone is talking."}</p>
+    </Section>
+  );
+}
+
+/** Music or voice, for auto-ducking. */
+function DuckRole({ c }: { c: Clip }) {
+  const on = useStore((s) => !!s.project.duck?.on);
+  const role = useStore((s) => roleOf(s.project, c));
+  if (!on) return null;
+  return (
+    <div className="row"><label title="For auto-ducking: voices make the music dip; music dips under them">This sound is</label>
+      <Seg value={role} onChange={(v) => commitClip(c.id, (x) => { x.audioRole = v; })}
+        options={[{ v: "music" as const, l: "Music" }, { v: "voice" as const, l: "Voice" }, { v: "none" as const, l: "Neither" }]} /></div>
+  );
+}
+
 function ProjectInspector() {
   const p = useStore((s) => s.project);
   const packs = usePacks((s) => s.packs);
@@ -755,6 +787,7 @@ function ProjectInspector() {
       </Section>
       <AdjustSection project />
       <ColorToolsSection />
+      <DuckSection />
       <Section title="Music & beats" icon={<Music2 size={14} />}>
         {audioClips.length === 0 ? <p className="hint">Add a song — Cutlyn detects its beats so cuts, effects and text can hit on time.</p> : <>
           <div className="row"><label>Beat source</label><select className="select" value={p.beatSourceClipId || ""} onChange={(e) => setBeatSource(e.target.value || null)}>

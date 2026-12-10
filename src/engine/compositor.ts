@@ -81,6 +81,8 @@ export interface Fx {
   exposure: number; soften: number; blur: number; bloom: number; threshold: number; letterbox: number; motionBlur: number; alpha: number;
   /** glow reach 0..1 and colour (0xRRGGBB, mixed in by bloomTintAmt); lens fringing toward the edges */
   bloomRadius: number; bloomTint: number; bloomTintAmt: number; rgbRadial: number;
+  /** green screen: key colour (0xRRGGBB, -1 = off), similarity, edge softness, spill removal */
+  key: number; keySim: number; keySoft: number; keySpill: number;
   /** 3D: tilt and turn (degrees), depth (px, + = away) */
   rotX: number; rotY: number; tz: number;
   /** the point it turns around, px from the card centre (x right, y DOWN, z away) */
@@ -94,7 +96,7 @@ export function evalClip(c: Clip, T: number, W: number, H: number, B: Beats, ext
   const local = T - c.start; const u = Math.max(0, Math.min(1, local / Math.max(1e-6, c.duration)));
   const fx: Fx = {
     tx: propAt(c, "x", local) * W, ty: propAt(c, "y", local) * H, scale: propAt(c, "scale", local), rot: propAt(c, "rotation", local),
-    rgb: 0, rgbAngle: 0, glitch: 0, glitchRate: 8, vhs: 0, lines: 0, mirror: 0, exposure: 0, soften: 0, blur: 0, bloom: 0, threshold: 0.6, letterbox: 0, motionBlur: 0.6, alpha: 1, post: null, bloomRadius: 0.5, bloomTint: 0xffffff, bloomTintAmt: 0, rgbRadial: 0,
+    rgb: 0, rgbAngle: 0, glitch: 0, glitchRate: 8, vhs: 0, lines: 0, mirror: 0, exposure: 0, soften: 0, blur: 0, bloom: 0, threshold: 0.6, letterbox: 0, motionBlur: 0.6, alpha: 1, post: null, bloomRadius: 0.5, bloomTint: 0xffffff, bloomTintAmt: 0, rgbRadial: 0, key: -1, keySim: 0.4, keySoft: 0.08, keySpill: 0.1,
     rotX: propAt(c, "rotX", local), rotY: propAt(c, "rotY", local), tz: propAt(c, "z", local) * H, pivX: 0, pivY: 0, pivZ: 0,
   };
   // pictures repeat their edges when warped; text and shapes keep clear edges
@@ -137,6 +139,7 @@ export function evalClip(c: Clip, T: number, W: number, H: number, B: Beats, ext
       case "beatPulse": { const e2 = { ...e, params: { ...P, everyBeat: 1 } }; const h = lastHit(c, e2, T, B); if (h) fx.exposure += (P.amount ?? 0.35) * 0.6 * Math.exp(-h.age * 9); break; }
       case "glow": fx.bloom += P.amount ?? 0.6; fx.threshold = P.threshold ?? 0.55; fx.bloomRadius = P.radius ?? 0.5; fx.bloomTint = P.color ?? 0xffffff; fx.bloomTintAmt = P.tint ?? 0; break;
       case "chromatic": fx.rgbRadial += P.amount ?? 0.5; break;
+      case "chromaKey": fx.key = P.color ?? 0x00ff00; fx.keySim = P.similarity ?? 0.4; fx.keySoft = P.softness ?? 0.08; fx.keySpill = 0.02 + (1 - (P.spill ?? 0.6)) * 0.4; break;
       // 3D effects (the clip is seen in perspective while they move it)
       case "tilt3d": { const ax = P.tiltX ?? 12, ay = P.turnY ?? -18, z = (P.depth ?? 0) * H; fx.rotX += ax; fx.rotY += ay; fx.tz += z; if ((P.fill ?? 1) > 0) fx.scale *= coverScale(ax, ay, z, W, H); break; }
       case "wobble3d": { const sp = P.speed ?? 1, a = P.amount ?? 1; fx.rotY += Math.sin(local * 2.1 * sp) * 9 * a; fx.rotX += Math.sin(local * 1.6 * sp + 1.3) * 5 * a; if ((P.fill ?? 1) > 0) fx.scale *= coverScale(5 * a, 9 * a, 0, W, H); break; }
@@ -576,7 +579,8 @@ export class Compositor {
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     L.tex("uTex", 0, this.tex.get(key)!).v2("uOut", W, H).m3("uM0", M0).m3("uM1", M1).i("uSamples", samples)
       .f("uRgb", fx1.rgb).v2("uRgbDir", Math.cos(fx1.rgbAngle), Math.sin(fx1.rgbAngle)).f("uRgbRadial", fx1.rgbRadial).f("uGlitch", fx1.glitch).f("uTime", T * fx1.glitchRate / 8)
-      .f("uVhs", fx1.vhs).i("uMirror", fx1.mirror).f("uDark", clipShade(p, W, H, c, fx1, T, B));
+      .f("uVhs", fx1.vhs).i("uMirror", fx1.mirror).f("uDark", clipShade(p, W, H, c, fx1, T, B))
+      .i("uKeyOn", fx1.key >= 0 ? 1 : 0).v3("uKey", [(fx1.key >> 16 & 255) / 255, (fx1.key >> 8 & 255) / 255, (fx1.key & 255) / 255]).v3("uKeyP", [fx1.keySim, fx1.keySoft, fx1.keySpill]);
     this.draw();
     if (textGlow) {
       // the glow shapes, moved exactly like the text, then blurred at three sizes (tight core, halo, wide haze) and added

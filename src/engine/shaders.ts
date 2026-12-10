@@ -18,7 +18,21 @@ uniform sampler2D uTex; uniform vec2 uOut; uniform mat3 uM0; uniform mat3 uM1; u
 uniform float uRgb; uniform vec2 uRgbDir; uniform float uRgbRadial; uniform float uGlitch; uniform float uTime; uniform float uVhs; uniform int uMirror; uniform float uDark;
 // smooth (anti-aliased) picture edges: how much of this pixel the picture covers, from the uv size of one pixel
 vec2 gFw = vec2(1e-6);
-vec4 fetch(vec2 uv){ vec2 e = clamp(min(uv, 1.0 - uv) / gFw + 0.5, 0.0, 1.0); return texture(uTex, uv) * (e.x * e.y); }
+// green screen: pixels whose colour (ignoring brightness) is close to the key colour turn transparent
+uniform int uKeyOn; uniform vec3 uKey; uniform vec3 uKeyP; // uKeyP: similarity, edge softness, spill removal
+vec2 cbcr(vec3 c){ return vec2(-0.168736*c.r - 0.331264*c.g + 0.5*c.b, 0.5*c.r - 0.418688*c.g - 0.081312*c.b); }
+vec4 chroma(vec4 c){
+  if (uKeyOn == 0 || c.a <= 0.0) return c;
+  vec3 rgb = c.rgb / c.a;
+  float base = distance(cbcr(rgb), cbcr(uKey)) - uKeyP.x;
+  float mask = pow(clamp(base / max(uKeyP.y, 1e-3), 0.0, 1.0), 1.5);
+  float spill = pow(clamp(base / max(uKeyP.z, 1e-3), 0.0, 1.0), 1.5);
+  float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+  rgb = mix(vec3(luma), rgb, spill);
+  float a = c.a * mask;
+  return vec4(rgb * a, a);
+}
+vec4 fetch(vec2 uv){ vec2 e = clamp(min(uv, 1.0 - uv) / gFw + 0.5, 0.0, 1.0); return chroma(texture(uTex, uv)) * (e.x * e.y); }
 // a smooth colour fringe: 7 samples along the split, each weighted toward red / green / blue like a prism
 vec4 spectral(vec2 uv, vec2 d){
   vec3 acc = vec3(0.0), wsum = vec3(0.0); float a = 0.0;

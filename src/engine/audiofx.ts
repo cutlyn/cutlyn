@@ -120,14 +120,17 @@ export const AUDIO_PRESETS: { id: string; name: string; hint: string; fx: AudioF
 ];
 
 /** Render a clip's sound with its effects (for export). Returns stereo 48 kHz samples covering [from, until) of the clip, plus its tail. */
-export async function renderClipFx(c: Clip, buf: AudioBuffer, from: number, until: number, keepTail: boolean): Promise<AudioBuffer> {
-  const sr = 48000, tail = keepTail ? FX_TAIL : 0;
+export async function renderClipFx(c: Clip, buf: AudioBuffer, from: number, until: number, keepTail: boolean,
+  duck?: (gain: AudioParam) => void): Promise<AudioBuffer> {
+  const sr = 48000, tail = keepTail && hasAudioFx(c) ? FX_TAIL : 0;
   const len = Math.max(1, Math.ceil((until - from + tail) * sr));
   const ctx = new OfflineAudioContext(2, len, sr);
   const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = c.speed;
   const g = ctx.createGain();
   src.connect(g);
-  buildFx(ctx, g, ctx.destination, c.audioFx!, -from, from, until);
+  let out: AudioNode = ctx.destination;
+  if (duck) { const dg = ctx.createGain(); dg.connect(ctx.destination); duck(dg.gain); out = dg; }
+  if (hasAudioFx(c)) buildFx(ctx, g, out, c.audioFx!, -from, from, until); else g.connect(out);
   fadeGain(g.gain, c, from, until, -from, 0);
   const offset = c.in + from * c.speed;
   src.start(0, Math.max(0, offset), Math.max(0.01, (until - from) * c.speed));
