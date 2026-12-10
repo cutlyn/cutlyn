@@ -120,21 +120,23 @@ async function cleanPartials() {
 // Edit-friendly proxy: H.264, short GOP (fast, exact seeking), max 1920 on the long side, AAC audio.
 // The same file imported twice at once shares one conversion (they'd otherwise write the same file).
 const proxyJobs = new Map();
-async function makeProxy(id, file, info) {
-  const key = await cacheKey(file);
+async function makeProxy(id, file, info, small = false) {
+  const key = (await cacheKey(file)) + (small ? "s" : "");
   if (proxyJobs.has(key)) return proxyJobs.get(key);
-  const job = makeProxyOnce(id, file, info).finally(() => proxyJobs.delete(key));
+  const job = makeProxyOnce(id, file, info, small).finally(() => proxyJobs.delete(key));
   proxyJobs.set(key, job); return job;
 }
-async function makeProxyOnce(id, file, info) {
+async function makeProxyOnce(id, file, info, small) {
   await fsp.mkdir(cacheDir(), { recursive: true });
-  const out = path.join(cacheDir(), (await cacheKey(file)) + ".proxy.mp4");
+  // low-memory mode: 1280 on the long side (a 1080p frame decodes into about half the memory)
+  const out = path.join(cacheDir(), (await cacheKey(file)) + (small ? ".proxy-s.mp4" : ".proxy.mp4"));
+  const LONG = small ? 1280 : 1920;
   if (fs.existsSync(out)) return out;
   const tmp = out + ".part.mp4";
   const need = proxyEstimate(info), free = await freeBytes(cacheDir());
   if (free < need + 300e6) throw diskFullError(need + 300e6, free);
   const args = ["-y", "-i", file, "-map", "0:v:0", "-map", "0:a:0?",
-    "-vf", "scale=w='min(1920,iw)':h='min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,format=yuv420p",
+    "-vf", `scale=w='min(${LONG},iw)':h='min(${LONG},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,format=yuv420p`,
     "-fpsmax", "60", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-g", "8", "-keyint_min", "8", "-bf", "0",
     "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-progress", "pipe:2", "-nostats", tmp];
   try {
@@ -288,7 +290,22 @@ function registerIpc() {
     return r.canceled ? [] : r.filePaths;
   });
   ipcMain.handle("media:probe", (_e, file) => probe(file));
-  ipcMain.handle("media:proxy", (_e, { id, file, info }) => makeProxy(id, file, info));
+  ipcMain.handle("media:proxy", (_e, { id, file, info, small }) => makeProxy(id, file, info, !!small));
+  // Lighter sound for the preview: mono or stereo at a lower rate, as raw 32-bit floats in the cache
+  // (a whole movie's sound at full quality can take gigabytes; export always reads the original file).
+  // start/duration: just that part, for effects that must be rendered at full quality.
+  ipcMain.handle("media:pcm", async (_e, { file, rate = 22050, channels = 1, start = 0, duration = 0 }) => {
+    await fsp.mkdir(cacheDir(), { recursive: true });
+    const part = duration > 0 ? `.${start.toFixed(3)}+${duration.toFixed(3)}` : "";
+    const out = path.join(cacheDir(), `${await cacheKey(file)}.${rate}c${channels}${part}.f32`);
+    if (!fs.existsSync(out)) {
+      const tmp = out + ".part";
+      await run(FFMPEG, ["-y", "-v", "error", ...(start > 0 ? ["-ss", String(start)] : []), "-i", file, ...(duration > 0 ? ["-t", String(duration)] : []),
+        "-map", "0:a:0", "-vn", "-ac", String(channels), "-ar", String(rate), "-f", "f32le", tmp]);
+      await fsp.rename(tmp, out);
+    }
+    return out;
+  });
   ipcMain.handle("media:thumbs", (_e, { file, duration, aspect }) => makeThumbs(file, duration, aspect));
   ipcMain.handle("media:exists", (_e, file) => fs.existsSync(file));
 
@@ -476,6 +493,10 @@ function registerIpc() {
   });
   ipcMain.handle("shell:reveal", (_e, f) => shell.showItemInFolder(f));
   // web links the app itself offers (getting an API key, the download page); nothing else opens
+  ipcMain.on("app:systemSync", (e) => {
+    const fake = process.env.CUTLYN_SELFTEST && +process.env.CUTLYN_FAKE_MEM_GB;
+    e.returnValue = { totalMem: fake ? fake * 2 ** 30 : require("os").totalmem(), arch: process.arch };
+  });
   ipcMain.handle("shell:openUrl", (_e, u) => { if (/^https:\/\/(console\.anthropic\.com|docs\.anthropic\.com|github\.com\/[\w.-]+\/cutlyn|[\w-]+\.github\.io\/cutlyn|cutlyn\.app)(\/|$)/.test(String(u))) shell.openExternal(String(u)); });
   // Is there a newer Cutlyn on GitHub? Checked once per start; quietly gives up when offline.
   ipcMain.handle("app:update", async () => {

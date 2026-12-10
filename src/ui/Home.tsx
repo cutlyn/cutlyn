@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Wand2, Home as HomeIcon, LayoutGrid, Package, Plus, FolderOpen, Search, MoreHorizontal, Pencil, Copy, Trash2, FolderSearch,
-  Clapperboard, Upload, Sparkles, Keyboard, Film, Clock, Download,
+  Clapperboard, Upload, Sparkles, Keyboard, Film, Clock, Download, MemoryStick,
 } from "lucide-react";
 import { useStore } from "../state/store";
 import { listProjects, openFromLibrary, createProject, duplicateProject, renameProject, trashProject } from "../state/library";
 import { mediaUrl, importPaths, type LibEntry } from "../engine/media";
 import { TEMPLATES, applyTemplate, type Template } from "../presets/templates";
 import { findOverlay } from "../presets/overlays";
+import { lowMemPref, setLowMemPref, smallMachine, totalMemGB, type LowMemPref } from "../engine/lowmem";
 import { TEXT_PRESETS } from "../presets/text";
 import { textCss, PacksTab } from "./Library";
 import { openProject, importDialog, routeDroppedPaths, importAlightAction } from "./actions";
@@ -113,6 +114,24 @@ function HomeView({ projects, onAll, refresh }: { projects: LibEntry[] | null; o
         <div><Keyboard size={15} /><b>Space</b> play · <b>S</b> split · <b>⌘Z</b> undo · <b>⇧←/→</b> jump beats</div>
         <div><Film size={15} />Drop files anywhere on this screen to start a new edit</div>
       </div>
+      <LowMemSwitch />
+    </div>
+  );
+}
+
+function LowMemSwitch() {
+  const [pref, setPref] = useState(lowMemPref());
+  const on = pref === "on" || (pref === "auto" && smallMachine());
+  const gb = Math.round(totalMemGB());
+  const set = (v: LowMemPref) => { setLowMemPref(v); setPref(v); useStore.setState({ previewScale: (v === "on" || (v === "auto" && smallMachine())) ? 0.5 : 1 }); };
+  return (
+    <div className={"lowmem" + (on ? " on" : "")}>
+      <MemoryStick size={16} />
+      <div className="grow">
+        <b>Low-memory mode {on ? "is on" : "is off"}</b>{pref === "auto" && on ? ` (this computer has ${gb} GB of memory)` : ""}
+        <div className="hint">For computers with 4–6 GB: keeps fewer videos loaded, lighter edit copies and preview sound. Your exports stay full quality.</div>
+      </div>
+      <button className={"btn sm" + (on ? "" : " primary")} onClick={() => set(on ? (smallMachine() ? "off" : "auto") : (smallMachine() ? "auto" : "on"))}>{on ? "Turn off" : "Turn on"}</button>
     </div>
   );
 }

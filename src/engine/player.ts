@@ -1,4 +1,5 @@
 import { useStore, projectDuration, clipEnd, trackOff } from "../state/store";
+import { extraVideos } from "./lowmem";
 import type { Clip, Project } from "../types";
 import { Compositor } from "./compositor";
 import { srcTime, rateAt } from "./time";
@@ -11,6 +12,8 @@ import { logError } from "../ui/ErrorBoundary";
 class Player {
   comp: Compositor | null = null;
   videos = new Map<string, HTMLVideoElement>();
+  /** when each clip's video was last needed (to let go of the ones not used for longest) */
+  private lastUsed = new Map<string, number>();
   private pending = new Map<string, number>();
   private raf = 0; private renderQueued = false;
   private clock = { ctx0: 0, t0: 0 };
@@ -89,7 +92,7 @@ class Player {
 
   private gc(p: Project) {
     const ids = new Set(p.clips.map((c) => c.id));
-    for (const [id, v] of this.videos) if (!ids.has(id)) { v.pause(); v.removeAttribute("src"); v.load(); this.videos.delete(id); }
+    for (const [id, v] of this.videos) if (!ids.has(id)) { v.pause(); v.removeAttribute("src"); v.load(); this.videos.delete(id); this.lastUsed.delete(id); }
     this.comp?.forget(ids);
   }
 
@@ -116,6 +119,7 @@ class Player {
       }
     }
     for (const [id, v] of this.videos) if (!visIds.has(id) && !v.paused) v.pause();
+    const now = performance.now(); for (const id of visIds) this.lastUsed.set(id, now);
     if (playing) {
       // pre-roll clips that start within the next second so the cut is instant
       for (const c of p.clips) {
@@ -124,6 +128,27 @@ class Player {
         if (lead > 0 && lead < 1.0) { const v = this.video(c); if (v && v.readyState >= 1) { const want = srcTime(c, -(c.transitionIn?.duration || 0) / 2); if (Math.abs(v.currentTime - want) > 0.1 && !v.seeking) v.currentTime = Math.max(0, want); } }
       }
     }
+    this.trim(p, t, visIds);
+  }
+
+  /**
+   * Keep only a few video players loaded: each one holds decoded frames (and a texture on the graphics card, which on
+   * many Macs is the same memory). The ones on screen and about to start stay; of the rest, the least recently used go.
+   */
+  private trim(p: Project, t: number, visIds: Set<string>) {
+    const keep = extraVideos();
+    if (this.videos.size <= visIds.size + keep) return;
+    const soon = (id: string) => { const c = p.clips.find((x) => x.id === id); return !!c && c.start - t > -0.05 && c.start - t < 2; };
+    const spare = Array.from(this.videos.keys()).filter((id) => !visIds.has(id) && !soon(id))
+      .sort((a, b) => (this.lastUsed.get(a) || 0) - (this.lastUsed.get(b) || 0));
+    const drop = spare.slice(0, Math.max(0, this.videos.size - visIds.size - keep));
+    if (!drop.length) return;
+    for (const id of drop) {
+      const v = this.videos.get(id)!; v.pause(); v.removeAttribute("src"); v.load();
+      this.videos.delete(id); this.pending.delete(id); this.lastUsed.delete(id);
+    }
+    const gone = new Set(drop);
+    this.comp?.forget(new Set(p.clips.map((c) => c.id).filter((id) => !gone.has(id))));
   }
 
   source = (c: Clip): TexImageSource | null => {

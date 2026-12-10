@@ -6,6 +6,8 @@ contextBridge.exposeInMainWorld("cw", {
   importMedia: () => ipcRenderer.invoke("dialog:importMedia"),
   probe: (file) => ipcRenderer.invoke("media:probe", file),
   proxy: (args) => ipcRenderer.invoke("media:proxy", args),
+  pcm: (args) => ipcRenderer.invoke("media:pcm", args),
+  system: (() => { try { return ipcRenderer.sendSync("app:systemSync"); } catch { return { totalMem: 0, arch: "" }; } })(),
   thumbs: (args) => ipcRenderer.invoke("media:thumbs", args),
   exists: (file) => ipcRenderer.invoke("media:exists", file),
   pathForFile: (file) => webUtils.getPathForFile(file),

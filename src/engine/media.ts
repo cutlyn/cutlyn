@@ -1,4 +1,5 @@
 import { baseName } from "../platform";
+import { isLowMem } from "./lowmem";
 import type { Media, MediaKind, Clip, Project } from "../types";
 import { useStore, uid, baseClip, clipEnd } from "../state/store";
 import { detectBeats, computePeaks } from "./beats";
@@ -18,7 +19,8 @@ declare global {
   interface CwFontImport { added: CwFontEntry[]; failed: { file: string; error: string }[] }
   interface Window {
     cw: {
-      importMedia(): Promise<string[]>; probe(f: string): Promise<any>; proxy(a: any): Promise<string>; thumbs(a: any): Promise<any>;
+      importMedia(): Promise<string[]>; probe(f: string): Promise<any>; proxy(a: any): Promise<string>; pcm(a: { file: string; rate?: number; channels?: number; start?: number; duration?: number }): Promise<string>;
+      system: { totalMem: number; arch: string }; thumbs(a: any): Promise<any>;
       exists(f: string): Promise<boolean>; pathForFile(f: File): string;
       saveProject(a: any): Promise<string | null>; openProject(): Promise<{ filePath: string; json: string } | null>;
       libList(): Promise<LibEntry[]>; libSave(a: { id: string; json: string; thumb?: string | null }): Promise<string>; libLoad(id: string): Promise<string>;
@@ -127,12 +129,13 @@ async function prepare(m: Media): Promise<Media | null> {
     st.updateMedia(m.id, { duration: info.duration, width: info.width, height: info.height, fps: info.fps, hasAudio: info.hasAudio, kind: info.hasVideo ? m.kind : "audio", status: m.kind === "video" ? "proxying" : "ready" });
     if (m.kind === "video" && info.hasVideo) {
       // cutouts keep their transparency: play the file itself (an H.264 editing copy would lose it)
-      const proxy = /\.cutout\.webm$|\.smooth\.mp4$/i.test(m.path) ? m.path : await window.cw.proxy({ id: m.id, file: m.path, info });
+      const proxy = /\.cutout\.webm$|\.smooth\.mp4$/i.test(m.path) ? m.path : await window.cw.proxy({ id: m.id, file: m.path, info, small: isLowMem() });
       const thumbs = await window.cw.thumbs({ file: proxy, duration: info.duration, aspect: info.width / Math.max(1, info.height) });
       useStore.getState().updateMedia(m.id, { proxy, thumbs, status: "ready", progress: 1 });
     }
     const cur = useStore.getState().project.media.find((x) => x.id === m.id)!;
-    if (cur.hasAudio) loadAudio(cur); // waveform + beats load in the background
+    // waveform + beats load in the background (in low-memory mode only once a clip of it is on the timeline)
+    if (cur.hasAudio && (!isLowMem() || useStore.getState().project.clips.some((c) => c.mediaId === cur.id))) loadAudio(cur).catch(() => {});
     return cur;
   } catch (e: any) {
     const msg = cleanIpcError(e);
@@ -153,10 +156,37 @@ export async function retryMedia(id: string) {
   if (ok) useStore.getState().notify(`${m.name} is ready`, "ok");
 }
 
-export async function loadAudio(m: Media) {
-  if (audioBuffers.has(m.id)) return audioBuffers.get(m.id)!;
-  const res = await fetch(mediaUrl(playable(m)));
-  const buf = await audioCtx().decodeAudioData(await res.arrayBuffer());
+/** media whose preview sound is the lighter copy (mono, lower rate): see lowmem.ts */
+export const liteAudio = new Set<string>();
+const audioJobs = new Map<string, Promise<AudioBuffer>>();
+/** Long files (a whole movie) always get the lighter preview sound: at full quality it can take gigabytes. */
+const LONG_AUDIO = 20 * 60;
+
+/** Raw 32-bit float sound made by ffmpeg (media:pcm) as an AudioBuffer. */
+export async function pcmBuffer(file: string, rate: number, channels: number, start = 0, duration = 0) {
+  const out = await window.cw.pcm({ file, rate, channels, start, duration });
+  const data = new Float32Array(await (await fetch(mediaUrl(out))).arrayBuffer());
+  const n = Math.max(1, Math.floor(data.length / channels));
+  const buf = new AudioBuffer({ length: n, numberOfChannels: channels, sampleRate: rate });
+  if (channels === 1) buf.copyToChannel(data.subarray(0, n), 0);
+  else for (let ch = 0; ch < channels; ch++) { const d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = data[i * channels + ch]; buf.copyToChannel(d, ch); }
+  return buf;
+}
+
+export function loadAudio(m: Media): Promise<AudioBuffer> {
+  if (audioBuffers.has(m.id)) return Promise.resolve(audioBuffers.get(m.id)!);
+  let job = audioJobs.get(m.id);
+  if (!job) { job = loadAudioOnce(m).finally(() => audioJobs.delete(m.id)); audioJobs.set(m.id, job); }
+  return job;
+}
+async function loadAudioOnce(m: Media) {
+  let buf: AudioBuffer;
+  if (isLowMem() || (m.duration || 0) > LONG_AUDIO) {
+    buf = await pcmBuffer(playable(m), 22050, 1); liteAudio.add(m.id);
+  } else {
+    const res = await fetch(mediaUrl(playable(m)));
+    buf = await audioCtx().decodeAudioData(await res.arrayBuffer()); liteAudio.delete(m.id);
+  }
   audioBuffers.set(m.id, buf);
   peaks.set(m.id, computePeaks(buf));
   if (m.kind === "audio" && !m.beats) {
@@ -183,9 +213,20 @@ export async function rehydrate(p: Project) {
     if (!ok) { useStore.getState().updateMedia(m.id, { status: "error", error: "File is missing" }); continue; }
     if (m.kind === "image") { images.set(m.id, await loadImage(mediaUrl(m.path))); continue; }
     if (m.proxy && !(await window.cw.exists(m.proxy))) { useStore.getState().updateMedia(m.id, { proxy: undefined, status: "probing" }); prepare(m); continue; }
-    if (m.hasAudio) loadAudio(m).catch(() => {});
+    if (m.hasAudio && (!isLowMem() || p.clips.some((c) => c.mediaId === m.id))) loadAudio(m).catch(() => {});
   }
 }
+
+// low-memory mode: a file's sound is decoded when a clip of it reaches the timeline, and let go when none is left
+let lastClipMedia = "";
+useStore.subscribe((s) => {
+  if (!isLowMem()) return;
+  const ids = Array.from(new Set(s.project.clips.map((c) => c.mediaId).filter(Boolean) as string[])).sort().join(",");
+  if (ids === lastClipMedia) return; lastClipMedia = ids;
+  const used = new Set(ids.split(","));
+  for (const m of s.project.media) if (used.has(m.id) && m.hasAudio && m.status === "ready" && !audioBuffers.has(m.id)) loadAudio(m).catch(() => {});
+  for (const id of Array.from(audioBuffers.keys())) if (!used.has(id)) { audioBuffers.delete(id); peaks.delete(id); liteAudio.delete(id); }
+});
 
 export function clipFromMedia(m: Media, start: number, trackId: string): Clip {
   const kind = m.kind === "audio" ? "audio" : m.kind === "image" ? "image" : "video";

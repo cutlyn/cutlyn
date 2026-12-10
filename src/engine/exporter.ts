@@ -2,7 +2,8 @@ import type { Clip, ExportSettings, Project } from "../types";
 import { clipEnd, projectDuration, useStore, trackOff } from "../state/store";
 import { Compositor } from "./compositor";
 import { srcTime } from "./time";
-import { images, mediaUrl, playable, audioBuffers, loadAudio } from "./media";
+import { images, mediaUrl, playable, audioBuffers, loadAudio, liteAudio, pcmBuffer } from "./media";
+import { isLowMem } from "./lowmem";
 import { hasAudioFx, renderClipFx, wavBytes } from "./audiofx";
 import { ensureProjectFonts } from "./fonts";
 import { preloadLuts } from "./color";
@@ -46,8 +47,16 @@ export async function audioPlan(p: Project, r0: number, r1: number) {
     if ((c.ramp !== "none" || c.freeze !== undefined) && c.kind === "video") continue; // ramped video audio is muted (it would warble)
     const v0 = Math.max(c.start, r0), v1 = Math.min(clipEnd(c), r1); if (v1 - v0 < 0.01) continue;
     if (hasAudioFx(c)) { // rendered here with the same effects as the preview, then mixed like any other sound
-      const buf = audioBuffers.get(m.id) || await loadAudio(m);
-      const out = await renderClipFx(c, buf, v0 - c.start, v1 - c.start, true);
+      let out: AudioBuffer;
+      if (liteAudio.has(m.id) || (!audioBuffers.has(m.id) && (isLowMem() || (m.duration || 0) > 20 * 60))) {
+        // the preview has the lighter sound: decode just this clip's part at full quality for the export
+        const s0 = Math.max(0, c.in + (v0 - c.start) * c.speed - 0.05), len = (v1 - v0) * c.speed + 0.1;
+        const part = await pcmBuffer(playable(m), 48000, 2, s0, len);
+        out = await renderClipFx({ ...c, in: c.in - s0 }, part, v0 - c.start, v1 - c.start, true);
+      } else {
+        const buf = audioBuffers.get(m.id) || await loadAudio(m);
+        out = await renderClipFx(c, buf, v0 - c.start, v1 - c.start, true);
+      }
       const file = await window.cw.exportFxAudio(wavBytes(out));
       plan.push({ file, srcStart: 0, srcEnd: out.duration, speed: 1, volume: 1, fadeIn: 0, fadeOut: 0, start: v0 - r0, duration: out.duration });
       continue;

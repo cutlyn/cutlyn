@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isLowMem } from "../engine/lowmem";
 import type { Clip, Media, Project, Track, TrackKind, TransitionInst, LookRef, EffectInst, TextData } from "../types";
 import { defaultParams } from "../presets/effects";
 import { splitTiming } from "../engine/time";
@@ -87,7 +88,7 @@ export const useStore = create<State>((set, get) => ({
   project: newProject(), filePath: null, dirty: false,
   past: [], future: [], gesture: null,
   selection: [], playhead: 0, playing: false,
-  zoom: 90, tool: "select", snap: true, showBeats: true, previewScale: 1, advanced: false,
+  zoom: 90, tool: "select", snap: true, showBeats: true, previewScale: isLowMem() ? 0.5 : 1, advanced: false,
   libraryTab: "media", toast: null, exportOpen: false, beatSyncOpen: false, versionsOpen: false, assistantOpen: false, safeArea: false,
   screen: "home", saveState: "saved",
 

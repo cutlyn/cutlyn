@@ -717,3 +717,7 @@ body.win .home-drag { height: 51px; margin-bottom: -51px; }
 .gk.sel rect { stroke: #fff; stroke-width: 2; }
 .gk:hover rect { stroke: #fff; }
 .gempty { fill: var(--muted); font-size: 12.5px; }
+/* low-memory mode switch (home) */
+.lowmem { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--muted); }
+.lowmem b { color: var(--text); font-weight: 600; }
+.lowmem.on { border-color: rgba(94,226,138,.35); } .lowmem.on > svg { color: #5ee28a; }
