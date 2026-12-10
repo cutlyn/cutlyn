@@ -28,13 +28,18 @@ const scannable = (m: Media) => m.kind === "video" && m.status === "ready" && m.
 /** One look every half second (every second for long files). */
 const stepFor = (m: Media) => (m.duration > 600 ? 1 : 0.5);
 
-let running = false;
-async function scanAll() {
-  if (running) return; running = true;
+let running: Promise<void> | null = null;
+/** Scan every video not scanned yet (`always`: even with the finder closed, for the assistant). */
+export function scanAll(always = false): Promise<void> {
+  if (running) return running.then(() => (always ? scanAll(true) : undefined));
+  running = scanLoop(always).finally(() => { running = null; });
+  return running;
+}
+async function scanLoop(always: boolean) {
   try {
     for (;;) {
       const todo = S().project.media.filter((m) => scannable(m) && !C().scans[m.id] && !C().errors[m.id]);
-      if (!todo.length || !C().open) break;
+      if (!todo.length || (!C().open && !always)) break;
       const m = todo[0], total = S().project.media.filter(scannable).length, done = total - todo.length;
       const jobId = uid("face_");
       useCharacters.setState({ scanning: { mediaId: m.id, name: m.name, p: 0, done, total, jobId } });
@@ -47,7 +52,33 @@ async function scanAll() {
         useCharacters.setState((s) => ({ errors: { ...s.errors, [m.id]: msg } }));
       }
     }
-  } finally { running = false; useCharacters.setState({ scanning: null }); }
+  } finally { useCharacters.setState({ scanning: null }); }
+}
+
+/** The people found so far (grouped from every scanned video in the project). */
+export function currentPeople() {
+  const media = S().project.media, all: FaceRef[] = [];
+  for (const [mediaId, sc] of Object.entries(C().scans)) if (media.some((m) => m.id === mediaId)) sc.faces.forEach((f, i) => all.push({ mediaId, i, f }));
+  return groupPeople(all);
+}
+export const stepOf = (mediaId: string) => C().scans[mediaId]?.step || 0.5;
+
+/** A picture of numbered faces (JPEG, base64), so the assistant can see who is who. */
+export function facesSheet(people: Person[]) {
+  const n = Math.min(people.length, 24), cols = Math.min(6, n), rows = Math.ceil(n / cols), cell = 112, pad = 22;
+  const cv = document.createElement("canvas"); cv.width = cols * cell; cv.height = rows * (cell + pad);
+  const ctx = cv.getContext("2d")!; ctx.fillStyle = "#111"; ctx.fillRect(0, 0, cv.width, cv.height);
+  const size = Object.values(C().scans)[0]?.thumb || 48;
+  people.slice(0, n).forEach((p, k) => {
+    const raw = Uint8Array.from(atob(p.best.f.thumb), (ch) => ch.charCodeAt(0));
+    const im = ctx.createImageData(size, size);
+    for (let i = 0; i < size * size; i++) { im.data[i * 4] = raw[i * 3]; im.data[i * 4 + 1] = raw[i * 3 + 1]; im.data[i * 4 + 2] = raw[i * 3 + 2]; im.data[i * 4 + 3] = 255; }
+    const tmp = document.createElement("canvas"); tmp.width = tmp.height = size; tmp.getContext("2d")!.putImageData(im, 0, 0);
+    const x = (k % cols) * cell, y = Math.floor(k / cols) * (cell + pad);
+    ctx.drawImage(tmp, x + 4, y + 4, cell - 8, cell - 8);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center"; ctx.fillText(`#${k + 1}`, x + cell / 2, y + cell + 15);
+  });
+  return cv.toDataURL("image/jpeg", 0.85).split(",")[1];
 }
 
 /** Open the finder. With a clip, it starts on the person who's most in that clip. */

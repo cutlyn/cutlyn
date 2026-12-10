@@ -37,6 +37,7 @@ declare global {
       aiConfig(): Promise<CwAiConfig>; aiSetKey(key: string): Promise<CwAiConfig>; aiClearKey(): Promise<CwAiConfig>; aiSetModel(model: string): Promise<CwAiConfig>; aiSetNotes(notes: string[]): Promise<CwAiConfig>;
       aiSend(a: { id: string; system: any; tools: any[]; messages: any[] }): Promise<{ aborted?: boolean; content: any[]; stop_reason: string; stop_details: any; model: string; usage: any }>;
       aiAbort(id: string): Promise<boolean>;
+      onAiDelta(fn: (d: { id: string; kind: "text" | "thinking" | "tool"; text: string }) => void): () => void;
       separate(args: { jobId: string; file: string; start?: number; duration?: number }): Promise<{ voice: string; music: string; cached?: boolean }>;
       sfxGet(kind: import("../types").SfxKind): Promise<{ path: string; peak: number }>;
       separateCancel(jobId: string): Promise<boolean>;

@@ -47,7 +47,7 @@ function registerAiIpc({ ipcMain, app, safeStorage }) {
   const running = new Map(); // request id → AbortController
   ipcMain.handle("ai:abort", (_e, id) => { running.get(id)?.abort(); running.delete(id); return true; });
 
-  ipcMain.handle("ai:send", async (_e, { id, system, tools, messages }) => {
+  ipcMain.handle("ai:send", async (e, { id, system, tools, messages }) => {
     const key = getKey(); if (!key) throw new Error("Add your Anthropic API key in the assistant's settings first.");
     const model = publicConfig().model;
     const client = new Anthropic({ apiKey: key, maxRetries: 2 });
@@ -55,15 +55,24 @@ function registerAiIpc({ ipcMain, app, safeStorage }) {
     // Opus and Sonnet re-run a declined request on a suitable model by themselves; the others don't use the server-side fallback.
     const fallback = model === "claude-opus-5-5" || model === "claude-sonnet-5-5";
     try {
-      const res = await client.beta.messages.create({
+      // streamed, so the chat shows Claude's words as they're written (and long replies don't time out)
+      const live = (kind, text = "") => { try { if (!e.sender.isDestroyed()) e.sender.send("ai:delta", { id, kind, text }); } catch {} };
+      let thinking = false;
+      const stream = client.beta.messages.stream({
         model, max_tokens: 16000,
         ...(fallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {}),
         // it thinks before acting (adaptive: as much as the step needs); the big models work harder on each step
         thinking: { type: "adaptive" },
         output_config: { effort: model === "claude-haiku-5-5" ? "medium" : "high" },
         cache_control: { type: "ephemeral" },
-        system, tools, messages,
+        system, messages,
+        // tool inputs stream as they're written; the page checks each one before running it
+        tools: tools.map((t) => ({ ...t, eager_input_streaming: true })),
       }, { signal: ctl.signal, timeout: 5 * 60 * 1000 });
+      stream.on("thinking", () => { if (!thinking) { thinking = true; live("thinking"); } });
+      stream.on("text", (d) => { thinking = false; live("text", d); });
+      stream.on("contentBlock", (b) => { if (b.type === "tool_use") live("tool", b.name); });
+      const res = await stream.finalMessage();
       return { content: res.content, stop_reason: res.stop_reason, stop_details: res.stop_details || null, model: res.model, usage: res.usage };
     } catch (err) {
       if (ctl.signal.aborted) return { aborted: true };

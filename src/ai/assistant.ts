@@ -16,6 +16,10 @@ How Cutlyn works:
 - When the user gives a video link (YouTube etc.), use import_from_link; mode 'audio' for songs/sounds. When they want footage or a song they haven't got, find it with search_videos, then import_from_link.
 - To stick text or stickers to something moving (lyrics on a chest, a label on a car): track_motion on the video clip, then follow_track (add_text for new text).
 - To put text behind a person (the popular 'text behind subject' look), use cutout_subject on the video clip; to make a clip's background transparent use mode 'remove'. A track with in_front_of_text draws over the text tracks.
+- Green screen: add_effect 'chromaKey' on a clip with a green (or blue: set its color param) background makes that background see-through, so the tracks below show; put the green-screen clip on a track above the footage.
+- Auto-ducking: set_project auto_ducking true makes the music dip while voices are heard (movie dialogue in video clips, separated vocals, voice-overs). Use it when an edit mixes dialogue with a song. edit_clips audio_role fixes a clip that's guessed wrong.
+- Blurry, low-resolution clips (360p-720p downloads) can be made sharper with upscale_clip (slow; only the clips that need it).
+- To find every shot of a person ("an edit of Thor", "more shots of her"), use find_character: list, look at the numbered faces image, pick the person, then add their shots.
 - A clip's transition plays INTO that clip, across the cut before it.
 - Transitions in the "Pro" category are the best-looking (zoom/spin/warp/blur/shake/flash stacks like Alight Motion packs); prefer them, using energy-3 ones (Rush Zoom, Drop Hit, Spin Zoom, Shake Hit, Fisheye Punch) on drops and big beats and softer ones (Soft Slide, Dream Zoom, Liquid Wave) on calm moments.
 - Text position x/y is the centre of the text as a fraction of the frame (0.5, 0.5 is the middle; y 0.8 is near the bottom). Text size is in pixels for a 1080-wide frame (captions ~60-90, titles 110-200).
@@ -52,10 +56,22 @@ export type ChatItem =
 
 interface AiState {
   items: ChatItem[]; history: any[]; busy: boolean; requestId: string | null;
+  /** what Claude is doing right now: thinking, writing (the words so far) or preparing an action */
+  live: { phase: "thinking" | "writing" | "tool"; text: string; tool?: string } | null;
   config: CwAiConfig | null; settingsOpen: boolean;
 }
-export const useAssistant = create<AiState>(() => ({ items: [], history: [], busy: false, requestId: null, config: null, settingsOpen: false }));
+export const useAssistant = create<AiState>(() => ({ items: [], history: [], busy: false, requestId: null, live: null, config: null, settingsOpen: false }));
 const A = () => useAssistant.getState();
+// live progress of the current reply, streamed from the main process
+let listening = false;
+function listen() {
+  if (listening || !window.cw?.onAiDelta) return; listening = true;
+  window.cw.onAiDelta(({ id, kind, text }) => {
+    if (id !== A().requestId) return;
+    useAssistant.setState((s) => ({ live: kind === "text" ? { phase: "writing", text: (s.live?.phase === "writing" ? s.live.text : "") + text }
+      : kind === "thinking" ? { phase: "thinking", text: "" } : { phase: "tool", text: "", tool: text } }));
+  });
+}
 const push = (it: ChatItem) => useAssistant.setState((s) => ({ items: [...s.items, it] }));
 
 export async function loadAiConfig() {
@@ -74,7 +90,7 @@ function editorContext() {
 
 export function stopAssistant() {
   const id = A().requestId; if (id) window.cw.aiAbort(id).catch(() => {});
-  useAssistant.setState({ busy: false, requestId: null });
+  useAssistant.setState({ busy: false, requestId: null, live: null });
 }
 
 export function clearChat() { if (A().busy) stopAssistant(); useAssistant.setState({ items: [], history: [] }); }
@@ -90,8 +106,10 @@ export async function sendToAssistant(text: string) {
 
   try {
     for (let step = 0; step < 70; step++) {
-      const requestId = uid("r"); useAssistant.setState({ requestId });
+      listen();
+      const requestId = uid("r"); useAssistant.setState({ requestId, live: { phase: "thinking", text: "" } });
       const res = await window.cw.aiSend({ id: requestId, system: systemPrompt(), tools: TOOLS, messages: A().history });
+      useAssistant.setState({ live: null });
       if (res.aborted || A().requestId !== requestId) return;
       // keep the assistant turn exactly as returned (thinking blocks must go back unchanged)
       useAssistant.setState((s) => ({ history: [...s.history, { role: "assistant", content: res.content }] }));
@@ -109,9 +127,12 @@ export async function sendToAssistant(text: string) {
       const results: any[] = [];
       for (const call of calls) {
         try {
+          // tool inputs arrive streamed: make sure each one came through whole before acting on it
+          if (!call.input || typeof call.input !== "object" || Array.isArray(call.input)) throw new ToolError("INVALID_JSON: the tool input didn't arrive complete. Send the call again.");
           const was = useStore.getState().project;
-          const out = await runTool(call.name, call.input || {});
-          if (!READ_ONLY_TOOLS.has(call.name)) { changes++; if (useStore.getState().project !== was) aiRun.stack.push(was); }
+          useAssistant.setState({ live: { phase: "tool", text: "", tool: toolLabel(call.name, call.input) } });
+          const out = await runTool(call.name, call.input);
+          if (!READ_ONLY_TOOLS.has(call.name) && useStore.getState().project !== was) { changes++; aiRun.stack.push(was); }
           if (aiRun.notesChanged) { useAssistant.setState({ config: aiRun.notesChanged }); aiRun.notesChanged = null; }
           push({ kind: "tool", id: uid("t"), label: toolLabel(call.name, call.input), ok: true });
           results.push({ type: "tool_result", tool_use_id: call.id, content: out.image
@@ -134,7 +155,7 @@ export async function sendToAssistant(text: string) {
     else if (last?.role === "user") useAssistant.setState({ history: [...h, { role: "assistant", content: [{ type: "text", text: "(stopped because of an error)" }] }] });
   } finally {
     if (useStore.getState().project !== before && changes) push({ kind: "undo", id: uid("z"), snapshot: before, changes });
-    useAssistant.setState({ busy: false, requestId: null });
+    useAssistant.setState({ busy: false, requestId: null, live: null });
   }
 }
 

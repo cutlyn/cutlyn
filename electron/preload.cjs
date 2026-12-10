@@ -47,6 +47,7 @@ contextBridge.exposeInMainWorld("cw", {
   aiSetNotes: (notes) => ipcRenderer.invoke("ai:setNotes", notes),
   aiSend: (args) => ipcRenderer.invoke("ai:send", args),
   aiAbort: (id) => ipcRenderer.invoke("ai:abort", id),
+  onAiDelta: (fn) => { const h = (_e, d) => fn(d); ipcRenderer.on("ai:delta", h); return () => ipcRenderer.removeListener("ai:delta", h); },
   separate: (args) => ipcRenderer.invoke("sep:run", args),
   sfxGet: (kind) => ipcRenderer.invoke("sfx:get", kind),
   separateCancel: (jobId) => ipcRenderer.invoke("sep:cancel", jobId),

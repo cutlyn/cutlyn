@@ -6,9 +6,12 @@ import { smoothSlowMo, removeSmoothing } from "../ui/SlowMo";
 import { setCurve, freezeFrame, reverseClip, unreverse } from "../ui/Speed";
 import { applyAudioPreset } from "../ui/AudioFx";
 import { AUDIO_PRESETS, hasAudioFx } from "../engine/audiofx";
-import { CURVE_PRESETS, rateAt } from "../engine/time";
+import { CURVE_PRESETS, rateAt, srcTime } from "../engine/time";
 import { autoCaptions } from "../ui/Captions";
 import { cutoutSubject, canCutout } from "../ui/Cutout";
+import { upscaleClip, removeUpscale, upscalePlan, fmtWait } from "../ui/Upscale";
+import { scanAll, currentPeople, stepOf, facesSheet, addMoments, useCharacters } from "../ui/Characters";
+import { momentsOf, personIn } from "../engine/faces";
 import { trackPoint, followTrack, addFollowingText, canTrack } from "../ui/Tracking";
 import { importFromLink } from "../ui/LinkImport";
 import { timelineOverview, contactSheet, reviewTimes, frameFindings } from "./review";
@@ -220,6 +223,8 @@ export const TOOLS = [
   { name: "import_from_link", description: "Download a video from a link (YouTube, TikTok, Instagram, X, Vimeo and most video sites) and add it to the project. mode 'both' (default) = picture and sound as .mp4, 'audio' = sound only (.m4a, e.g. a song or voice line), 'video' = picture only. max_height caps the quality (default 2160 in a vertical project, since a 9:16 crop of 1080p footage gets blurry; 1080 otherwise). start/end (seconds into the source video) download just that part, much faster for long videos and scene packs. Added on the timeline at the playhead unless add_to_timeline is false. For video it returns a quality report (verdict good/ok/poor, resolution, bits per pixel, issues) and an image: a full-resolution 640x640 crop of a middle frame. LOOK at the crop: if it is soft, smeared, blocky, has a watermark/logo/burned-in subtitles or text, or isn't the real film, or the verdict is poor, remove it with remove_media and download a better result instead. Use it for links the user gave you or results you found with search_videos.", input_schema: obj({ url: { type: "string" }, mode: { type: "string", enum: ["both", "audio", "video"] }, max_height: { type: "number" }, start: { type: "number", description: "Seconds into the source to start the download" }, end: { type: "number", description: "Seconds into the source to stop" }, add_to_timeline: { type: "boolean" } }, ["url"]) },
   { name: "track_motion", description: "Motion-track a spot in a video clip (a chest, face, hand, logo, car) so other clips can move with it. x, y = where the spot is ON SCREEN as fractions of the frame (0,0 top-left) at timeline time `time` (default: the playhead if it is inside the clip, else the clip start). Pick a spot with texture/contrast, not flat sky or skin. Takes about a second per 10 s of clip. Returns lost_fraction (share of the clip where it lost the spot).", input_schema: obj({ clip_id: { type: "string" }, x: { type: "number" }, y: { type: "number" }, time: { type: "number" } }, ["clip_id", "x", "y"]) },
   { name: "follow_track", description: "Make a clip (text, shape, image, video) move with another clip's motion-tracked spot, keeping its current position as its place relative to the spot. target_clip_id null stops following. With add_text, adds a new text clip on the tracked spot that follows it (target_clip_id = the tracked video clip; clip_id not needed), e.g. lyrics stuck to a person's chest.", input_schema: obj({ clip_id: { type: "string" }, target_clip_id: { type: ["string", "null"] }, add_text: { type: "string" } }, []) },
+  { name: "upscale_clip", description: "AI upscale: redraw a blurry low-resolution video clip (under ~1000p, e.g. 360p/480p/720p downloads) sharper at up to 1080p, with a model that runs on this computer. Slow: about 1.5 s per frame of 360p (a 2 s clip takes about a minute and a half), so only do it when asked or when a clip is clearly low-res. off: true goes back to the original.", input_schema: obj({ clip_id: { type: "string" }, off: { type: "boolean" } }, ["clip_id"]) },
+  { name: "find_character", description: "Character finder: finds the faces in every video in the project (on this computer, fast: a 1-minute trailer takes ~5 s), groups them into people and lists the moments each person is on screen. action 'list' (default) returns the people with their shots and an IMAGE of numbered faces (#1, #2…) — look at it to tell who is who. With clip_id it also says which person is most in that clip. action 'add' puts a person's shots on the timeline one after another (at the end of the main video track, or at 'at' seconds); person is the number from the list; max_shots and min_length (seconds) filter them. Use it for 'make an edit of <character>', 'find more shots of him/her'.", input_schema: obj({ action: { type: "string", enum: ["list", "add"] }, person: { type: "number" }, clip_id: { type: "string" }, max_shots: { type: "number" }, min_length: { type: "number" }, at: { type: "number" } }) },
   { name: "cutout_subject", description: "Cut the person/subject out of a video clip with an AI model that runs on this Mac (takes roughly 5x the clip's length). mode 'behind' (default) puts a cut-out copy on a 'Cutout' track drawn in front of the text tracks, so text sits BEHIND the person (adds a 'BEHIND' title if no text overlaps the clip; edit it afterwards). mode 'remove' makes the clip's own background transparent so the tracks below show through. Works best with clearly visible people.", input_schema: obj({ clip_id: { type: "string" }, mode: { type: "string", enum: ["behind", "remove"] } }, ["clip_id"]) },
   { name: "separate_voice", description: "Split a video or audio clip's sound into the voice (dialogue, vocals) and the music/everything else with an AI model that runs on this Mac. Takes about as long as the audio itself. mode 'split' puts both on their own audio tracks, 'voice' keeps only the voice (e.g. a movie line without the score), 'music' removes the voice (e.g. an instrumental). The original clip is muted, not deleted.", input_schema: obj({ clip_id: { type: "string" }, mode: { type: "string", enum: ["split", "voice", "music"] } }, ["clip_id"]) },
   { name: "auto_captions", description: "Turn the words in a clip's sound into captions (text clips timed to each word) on a 'Captions' track, using speech recognition that runs on this Mac. source 'speech' for talking/dialogue, 'song' for lyrics (the vocals are separated from the music first; slower). max_words = words on screen at once (1 = one word at a time, the TikTok style; 3 default). anim 'build' pops words in as they're said, 'line' shows the whole line. Returns the words it heard, so check them: speech recognition can mishear lyrics, fix with edit_text. Default clip = the best clip with sound.", input_schema: obj({ clip_id: { type: "string" }, source: { type: "string", enum: ["speech", "song"] }, max_words: { type: "number" }, anim: { type: "string", enum: ["build", "line"] }, style_preset: { type: "string", description: "Text preset id, e.g. hypeSub, kinetic, minimalCaps, impact" }, uppercase: { type: "boolean" }, language: { type: "string", description: "e.g. en-US, es-ES" } }) },
@@ -629,6 +634,45 @@ export async function runTool(name: string, input: any): Promise<ToolOutput> {
       const [c] = clipsById([input.clip_id]);
       followTrack(c.id, input.target_clip_id || null); return json({ ok: true });
     }
+    case "upscale_clip": {
+      const [c] = clipsById([input.clip_id]);
+      if (input.off) { if (!c.sharp) fail("That clip isn't upscaled"); removeUpscale(c.id); return json({ ok: true, now: "original video" }); }
+      if (c.sharp) return json({ ok: true, note: "Already upscaled" });
+      const plan = upscalePlan(c) || fail("Pick a video clip that has finished importing");
+      if (!plan.worth) fail(`That clip is already ${Math.round(plan.short)}p: sharp enough`);
+      try { await upscaleClip(c.id); } catch (e: any) { fail(String(e?.message || e)); }
+      return json({ ok: true, from: `${Math.round(plan.short)}p`, to: `${Math.round(Math.min(plan.outW, plan.outH))}p`, note: `took ${fmtWait(plan.seconds)}` });
+    }
+    case "find_character": {
+      await scanAll(true);
+      const errs = Object.values(useCharacters.getState().errors);
+      const people = currentPeople().filter((p, _i, all) => p.faces.length >= 2 || all.length <= 12);
+      if (!people.length) fail(errs.length ? "Couldn't scan the videos: " + errs[0] : "No faces found in the project's videos (import some videos with people in them)");
+      const pname = (k: number) => `#${k + 1}`;
+      const mediaName = (id: string) => st().project.media.find((m) => m.id === id)?.name || id;
+      if (input.action === "add") {
+        const k = Math.round(Number(input.person)) - 1; const p = people[k] || fail(`There's no person #${input.person}; use action 'list' first`);
+        let mo = momentsOf(p, stepOf).sort((a, b) => a.mediaId.localeCompare(b.mediaId) || a.start - b.start);
+        if (input.min_length) mo = mo.filter((m) => m.end - m.start >= Number(input.min_length));
+        if (input.max_shots) mo = [...mo].sort((a, b) => (b.end - b.start) - (a.end - a.start)).slice(0, Math.max(1, Math.round(input.max_shots))).sort((a, b) => a.mediaId.localeCompare(b.mediaId) || a.start - b.start);
+        if (!mo.length) fail("No shots of that person are long enough");
+        const ids = addMoments(mo, num(input.at, "at", 0));
+        return json({ added_clip_ids: ids, shots: mo.length, seconds: +mo.reduce((s, m) => s + m.end - m.start, 0).toFixed(2) });
+      }
+      let inClip: string | undefined;
+      if (input.clip_id) {
+        const [c] = clipsById([input.clip_id]);
+        const a = srcTime(c, 0), b = srcTime(c, c.duration);
+        const p = personIn(people, c.sharp?.mediaId || c.smooth?.mediaId || c.mediaId!, Math.min(a, b), Math.max(a, b));
+        inClip = p ? pname(people.indexOf(p)) : "nobody recognisable";
+      }
+      const list = people.slice(0, 24).map((p, k) => {
+        const mo = momentsOf(p, stepOf);
+        return { person: pname(k), shots: mo.length, seconds_on_screen: +mo.reduce((s, m) => s + m.end - m.start, 0).toFixed(1),
+          first_shots: mo.slice(0, 4).map((m) => ({ file: mediaName(m.mediaId).slice(0, 50), from: +m.start.toFixed(2), to: +m.end.toFixed(2) })) };
+      });
+      return { text: JSON.stringify({ people: list, ...(inClip ? { most_in_that_clip: inClip } : {}), ...(people.length > 24 ? { more_people: people.length - 24 } : {}), note: "The image shows each person's face with their number. Faces are found by an AI model on this computer; it can't name actors or characters, so tell the user what you see." }), image: facesSheet(people) };
+    }
     case "cutout_subject": {
       const [c] = clipsById([input.clip_id]);
       if (!canCutout(c)) fail("That clip can't be cut out (it must be a video clip that has finished importing and isn't already a cutout)");
@@ -803,6 +847,8 @@ export function toolLabel(name: string, input: any): string {
     case "add_overlay": return "Added an overlay";
     case "edit_overlay": return "Changed the overlay";
     case "follow_track": return input.add_text ? "Added text that follows" : input.target_clip_id ? "Made it follow the tracked spot" : "Stopped following";
+    case "upscale_clip": return input?.off ? "Went back to the original video" : "Made a clip sharper";
+    case "find_character": return input?.action === "add" ? "Added a character's shots" : "Looked for the people in your videos";
     case "cutout_subject": return input.mode === "remove" ? "Removed the background" : "Put text behind the subject";
     case "separate_voice": return input.mode === "voice" ? "Kept only the voice" : input.mode === "music" ? "Removed the voice" : "Separated voice and music";
     case "auto_captions": return "Added captions";

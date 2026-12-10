@@ -9,7 +9,17 @@ const IDEAS = [
   "Make the whole video look more cinematic",
   "Review my edit and fix what looks off",
   "What would make this edit hit harder?",
+  "Find every shot of the main character and add them",
+  "Lower the music while people are talking",
+  "Remove the green background from the selected clip",
 ];
+
+/** What the assistant is doing right now: its words as they're written, or what it's thinking about / doing. */
+function Live() {
+  const live = useAssistant((s) => s.live);
+  if (live?.phase === "writing" && live.text.trim()) return <div className="ai-msg bot live">{live.text}<span className="ai-caret" /></div>;
+  return <div className="ai-working"><Loader2 size={13} className="spin" />{live?.phase === "tool" ? `${live.tool || "Working"}…` : live?.phase === "thinking" ? "Thinking…" : "Working…"}</div>;
+}
 
 export function AssistantPanel() {
   const items = useAssistant((s) => s.items); const busy = useAssistant((s) => s.busy);
@@ -17,7 +27,8 @@ export function AssistantPanel() {
   const [text, setText] = useState("");
   const scroller = useRef<HTMLDivElement>(null); const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { loadAiConfig(); }, []);
-  useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [items.length, busy]);
+  const liveLen = useAssistant((s) => s.live?.text.length || 0);
+  useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [items.length, busy, Math.floor(liveLen / 80)]);
   useEffect(() => { if (config?.hasKey && !settingsOpen) input.current?.focus(); }, [config?.hasKey, settingsOpen]);
 
   const send = (t = text) => { if (!t.trim() || busy) return; setText(""); sendToAssistant(t); };
@@ -56,7 +67,7 @@ export function AssistantPanel() {
             );
           }
         })}
-        {busy && <div className="ai-working"><Loader2 size={13} className="spin" />Working…</div>}
+        {busy && <Live />}
       </div>
 
       <div className="ai-input">
