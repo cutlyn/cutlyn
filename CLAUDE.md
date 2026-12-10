@@ -99,6 +99,17 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
   each a 128-number fingerprint, faces with cosine ≥ 0.4 are one person. Scans are cached in `media-cache/faces`.
   A 1-minute 1080p trailer scans in ~5 s.
 
+## Green screen, auto-ducking, streamed assistant (added 2026-12-10, released in 1.1.0)
+- **Green screen**: the "Green Screen" effect (`chromaKey`) keys in the LAYER shader (`chroma()` in `shaders.ts`, CbCr distance,
+  softness, spill removal); uniforms set from `Fx.key*` in `compositor.ts`.
+- **Auto-ducking** (`src/engine/ducking.ts`): project setting `duck {on, amount}`; voice spans from a 40 ms RMS envelope of
+  voice clips (`roleOf`: video = voice, separated vocals = voice, other audio = music; `clip.audioRole` overrides). Preview
+  dips via an extra GainNode in `player.ts`; export renders ducked music through `renderClipFx`.
+- **Assistant** streams (`client.beta.messages.stream` in `electron/ai.cjs`, `ai:delta` events → `live` state in
+  `src/ai/assistant.ts`), tools have `eager_input_streaming`, inputs are checked before running. New tools `upscale_clip`
+  and `find_character` (returns a numbered faces image). Test without a key against a local fake API via `ANTHROPIC_BASE_URL`.
+- Website: "Just added" section with code-drawn demos, How it works, FAQ.
+
 ## Testing
 - Self-tests: `CUTLYN_SELFTEST=<path to a test module>` (exports `async (win, app) => {}`) and
   `CUTLYN_USERDATA=<a scratch folder>`, then `npx electron .`. See the top and bottom of `electron/main.cjs`.
@@ -118,4 +129,4 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
 ## Ideas (not started; the user picks)
 Copy an edit's style from a TikTok link (recommended next), drop finder with auto build-up, song structure map,
 motion-matched cuts, a deeper keyframe/graph editor, more effects and transitions, loop maker, hook checker,
-shot search by description, stabilisation, chroma key, auto-ducking, Microsoft Store version.
+shot search by description, stabilisation, Microsoft Store version.
