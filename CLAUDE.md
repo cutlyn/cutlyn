@@ -108,7 +108,7 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
 - **Assistant** streams (`client.beta.messages.stream` in `electron/ai.cjs`, `ai:delta` events → `live` state in
   `src/ai/assistant.ts`), tools have `eager_input_streaming`, inputs are checked before running. New tools `upscale_clip`
   and `find_character` (returns a numbered faces image). Test without a key against a local fake API via `ANTHROPIC_BASE_URL`.
-- Website: "Just added" section with code-drawn demos, How it works, FAQ.
+- Website: "Just added" section with code-drawn demos, update timeline (the `ROADMAP` list in its script, kept in step with `ROADMAP.md`), FAQ.
 
 ## Testing
 - Self-tests: `CUTLYN_SELFTEST=<path to a test module>` (exports `async (win, app) => {}`) and
@@ -126,7 +126,11 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
 - Don't overwrite an installed Cutlyn while it's running.
 - The user is often on Remote Control from their phone: end messages with the question and its choices written out.
 
-## Ideas (not started; the user picks)
+## Plan
+The plan to 2.0 is in `ROADMAP.md` (goal: beat Alight Motion and CapCut, add After Effects tools, plus AI and stability in
+every update). Next is 1.2: Motion. When a version ships, mark it released in both `ROADMAP.md` and the website timeline.
+
+## Older ideas (not in the plan yet)
 Copy an edit's style from a TikTok link (recommended next), drop finder with auto build-up, song structure map,
 motion-matched cuts, a deeper keyframe/graph editor, more effects and transitions, loop maker, hook checker,
 shot search by description, stabilisation, Microsoft Store version.

@@ -307,6 +307,50 @@ footer a:hover{color:var(--text)}
 
 @media (max-width:980px){.new-grid{grid-template-columns:1fr 1fr}.new-grid .card.tall{grid-row:auto}.steps{grid-template-columns:1fr}.steps .line{display:none}}
 @media (max-width:620px){.new-grid{grid-template-columns:1fr}}
+
+/* roadmap timeline */
+.rm-filter{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:30px}
+.rm-filter button{font:600 13px Inter,system-ui,sans-serif;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mute);cursor:pointer;transition:all .2s}
+.rm-filter button:hover{color:var(--text)}
+.rm-filter button.on{background:rgba(124,92,255,.18);border-color:rgba(124,92,255,.6);color:#fff}
+.rm{position:relative;margin-top:50px;padding:10px 0}
+.rm-line{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
+.rm-line i{position:absolute;left:0;right:0;top:0;height:100%;background:linear-gradient(180deg,#3cff9e,var(--a) 20%,var(--b) 60%,var(--c));transform-origin:50% 0;transform:scaleY(var(--p,0))}
+.rm-item{position:relative;width:50%;padding:0 46px 46px}
+.rm-item:nth-child(odd){margin-left:50%}
+.rm-item:nth-child(even){text-align:right}
+.rm-item:nth-child(even) .rm-tags,.rm-item:nth-child(even) .rm-head{justify-content:flex-end}
+.rm-dot{position:absolute;top:22px;width:18px;height:18px;border-radius:50%;background:#10131c;border:3px solid rgba(255,255,255,.18);transition:all .4s}
+.rm-item:nth-child(odd) .rm-dot{left:-9px}.rm-item:nth-child(even) .rm-dot{right:-9px}
+.rm-item.done .rm-dot{background:#3cff9e;border-color:#3cff9e;box-shadow:0 0 14px #3cff9e}
+.rm-item.next .rm-dot{background:var(--a);border-color:#fff;box-shadow:0 0 0 0 rgba(124,92,255,.7);animation:rmPing 1.8s infinite}
+.rm-item.lit:not(.done):not(.next) .rm-dot{border-color:var(--b);box-shadow:0 0 12px rgba(62,197,255,.6)}
+@keyframes rmPing{70%{box-shadow:0 0 0 16px rgba(124,92,255,0)}100%{box-shadow:0 0 0 0 rgba(124,92,255,0)}}
+.rm-card{display:inline-block;width:100%;text-align:left;padding:22px 24px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+  opacity:0;transform:translateX(var(--from,40px)) scale(.97);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.rm-item:nth-child(even) .rm-card{--from:-40px}
+.rm-item.lit .rm-card{opacity:1;transform:none}
+.rm-item.next .rm-card{border-color:rgba(124,92,255,.55);box-shadow:0 0 60px -24px rgba(124,92,255,.8)}
+.rm-card:hover{border-color:rgba(124,92,255,.4)}
+.rm-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rm-v{font:700 30px "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.rm-card h3{font-size:19px;margin:0}
+.rm-st{font:600 11px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.done .rm-st{color:#3cff9e;border-color:rgba(60,255,158,.35);background:rgba(60,255,158,.08)}
+.next .rm-st{color:#fff;border-color:transparent;background:var(--grad)}
+.rm-card ul{list-style:none;margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
+.rm-card li{font-size:14.5px;color:#c9cede;display:flex;gap:10px;align-items:baseline;transition:opacity .3s}
+.rm-card li::before{content:"";flex:none;width:6px;height:6px;border-radius:2px;background:var(--b);transform:translateY(-2px) rotate(45deg)}
+.done .rm-card li::before{background:#3cff9e}
+.rm-card li.off{opacity:.22}
+.rm-card li b{font-weight:500}
+.rm-tags{display:inline-flex;gap:5px;margin-left:auto;flex-wrap:wrap}
+.rm-tags span{font:600 10px Inter,system-ui,sans-serif;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.t-AE{background:rgba(153,102,255,.16);color:#c3a8ff}.t-Alight{background:rgba(255,79,216,.14);color:#ff8fe5}.t-CapCut{background:rgba(62,197,255,.14);color:#86dbff}
+.t-AI{background:rgba(255,213,74,.13);color:#ffe07a}.t-Stability{background:rgba(60,255,158,.12);color:#7dffbe}
+.rm-note{text-align:center;color:var(--mute);font-size:13px;margin-top:10px}
+@media (max-width:820px){.rm-line{left:14px}.rm-item,.rm-item:nth-child(odd){width:auto;margin-left:0;padding:0 0 34px 44px;text-align:left}
+  .rm-item:nth-child(even) .rm-dot,.rm-item .rm-dot{left:5px;right:auto}.rm-item:nth-child(even) .rm-card{--from:40px}.rm-item:nth-child(even) .rm-head{justify-content:flex-start}}
 @media (max-width:980px){
   .hero-grid{grid-template-columns:1fr}.mock{transform:none}
   .grid{grid-template-columns:1fr 1fr}.card.wide{grid-column:span 2}
@@ -317,7 +361,7 @@ footer a:hover{color:var(--text)}
   .grid{grid-template-columns:1fr}.card.wide{grid-column:auto}
   .mock .body{grid-template-columns:1fr 150px 1fr}.side .chip{font-size:9px;padding:5px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.show{transform:none}.step .n{background:var(--grad)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.show{transform:none}.step .n{background:var(--grad)}.rm-card{opacity:1;transform:none}.rm-line i{transform:none}}
 </style>
 </head>
 <body>
@@ -326,7 +370,7 @@ footer a:hover{color:var(--text)}
 
 <nav id="nav"><div class="wrap">
   <a class="brand" href="#"><img src="assets/icon.png" alt="">Cutlyn</a>
-  <div class="links"><a href="#features">Features</a><a href="#new">New</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="#download">Download</a><a class="gh" href="#" data-gh>GitHub</a></div>
+  <div class="links"><a href="#features">Features</a><a href="#new">New</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="#download">Download</a><a class="gh" href="#" data-gh>GitHub</a></div>
   <a class="btn primary sm" href="#download">Download</a>
 </div></nav>
 
@@ -477,6 +521,19 @@ footer a:hover{color:var(--text)}
       <div class="reveal"><b class="grad">100+</b><span>effects, transitions and looks</span></div>
       <div class="reveal"><b class="grad">100%</b><span>on your computer: no uploads</span></div>
     </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <div class="reveal" style="text-align:center"><div class="eyebrow">Update timeline</div>
+    <h2>The road to <span class="grad">Cutlyn 2.0.</span></h2>
+    <p class="sub" style="margin:0 auto">The plan: beat Alight Motion and CapCut, and bring the After Effects tools editors use most into a free app. Every update adds motion tools, AI and stability work, and every one is free.</p></div>
+    <div class="rm-filter reveal" id="rmFilter" role="group" aria-label="Show features from">
+      <button class="on" data-t="">Everything</button><button data-t="AE">After Effects tools</button><button data-t="Alight">Beats Alight</button><button data-t="CapCut">Beats CapCut</button><button data-t="AI">AI</button><button data-t="Stability">Stability</button>
+    </div>
+    <div class="rm" id="rm"><div class="rm-line"><i></i></div></div>
+    <p class="rm-note reveal">Plans can change as we go. Updates show up inside the app when they're out.</p>
   </div>
 </section>
 
@@ -687,6 +744,38 @@ function frame(now) {
   if (!reduce) requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// ---- update timeline (keep in step with ROADMAP.md) ----
+const ROADMAP = [
+  { v: "1.0", name: "The start", st: "done", items: [["Beat sync, lyric cuts and music-reactive effects", "Alight CapCut"], ["Masks, 3D layers, camera moves and speed curves", "AE Alight"], ["Colour match, captions, voice split, link import", "AI"], ["The editing assistant", "AI"]] },
+  { v: "1.1", name: "Smarter footage", st: "done", items: [["Character finder: every shot of a person", "AI"], ["AI upscale for blurry clips", "AI"], ["Green screen", "AE CapCut"], ["Auto-ducking", "CapCut"], ["Intel Macs and a 4 GB memory mode", "Stability"]] },
+  { v: "1.2", name: "Motion", st: "next", items: [["Keyframe any effect setting, with the graph editor", "Alight AE"], ["Motion blur on any clip or text", "AE"], ["Groups: animate layers together", "AE Alight"], ["Stabiliser for shaky footage", "Stability AE"], ["Find a shot by describing it", "AI"]] },
+  { v: "1.3", name: "Draw and animate", items: [["Shape layers, trim paths and repeaters", "AE Alight"], ["Freehand drawing with lines that draw themselves", "Alight"], ["Tracking that follows rotation and scale; masks that follow", "AE"], ["30+ new effects and transitions", "Alight CapCut"], ["Copy an edit's style from a TikTok link", "AI"]] },
+  { v: "1.4", name: "AI tools", items: [["Drop finder with an automatic build-up", "AI"], ["AI slow-mo with new in-between frames", "AI AE"], ["3D photo: camera moves from a still image", "AI"], ["Long crash and slowdown testing", "Stability"]] },
+  { v: "1.5", name: "Make and share", items: [["Save your own presets and share packs", "Alight"], ["Make templates with editable text and clips", "AE CapCut"], ["Pitch shift, loop maker and hook checker", "CapCut"], ["A full first draft from your clips and song", "AI"], ["Auto-save, crash recovery, resumable exports", "Stability"]] },
+  { v: "1.6", name: "AI kit, on your computer", items: [["Text-to-speech voices and voice changer", "CapCut AI"], ["Auto reframe wide videos to 9:16", "CapCut AI"], ["Remove an object or person from a shot", "AE AI"], ["Translate captions", "CapCut AI"], ["Long video → best short moments", "CapCut AI"]] },
+  { v: "1.7", name: "Pro effects", items: [["Particles: sparks, dust, snow, embers", "AE"], ["Deep glow, lens flares, light rays", "AE"], ["Displacement maps", "AE"], ["Audio spectrum visualisers", "AE CapCut"], ["3D text with materials and lights", "AE Alight"]] },
+  { v: "1.8", name: "Tracking and compositing", items: [["Planar tracking onto screens and walls", "AE"], ["3D camera tracker: place text in the scene", "AE"], ["Refine cutouts with a brush", "AE AI"], ["Puppet pins for images and text", "AE"], ["Simple expressions: wiggle, loop, link to the beat", "AE"]] },
+  { v: "1.9", name: "Library and speed", items: [["Free sound effects, stickers, fonts and 300+ templates", "CapCut"], ["Hardware video decoding for faster preview and export", "Stability"], ["Smoother 4K on older computers", "Stability"], ["An assistant that plans, checks and fixes a whole edit", "AI"]] },
+  { v: "2.0", name: "The big one", items: [["Redesigned workspace with movable panels", "AE"], ["Nested timelines and multi-cam", "AE CapCut"], ["Community gallery for presets and templates", "Alight"], ["Add-on effects anyone can make", "AE"], ["More languages and a Microsoft Store version", "Stability"]] },
+];
+const rm = document.getElementById("rm"), rmLine = rm.querySelector(".rm-line i");
+const ST = { done: "Released", next: "Next up" };
+rm.insertAdjacentHTML("beforeend", ROADMAP.map(r => `<div class="rm-item ${r.st || ""}"><div class="rm-dot"></div><div class="rm-card">
+  <div class="rm-head"><span class="rm-v grad">${r.v}</span><h3>${r.name}</h3><span class="rm-st">${ST[r.st] || "Planned"}</span></div>
+  <ul>${r.items.map(([t, tags]) => `<li data-t="${tags}"><b>${t}</b><span class="rm-tags">${tags.split(" ").map(x => `<span class="t-${x}">${x === "AE" ? "After Effects" : x}</span>`).join("")}</span></li>`).join("")}</ul></div></div>`).join(""));
+const rmItems = [...rm.querySelectorAll(".rm-item")];
+function rmScroll() {
+  const r = rm.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * .6 - r.top) / r.height));
+  rmLine.style.setProperty("--p", reduce ? 1 : p);
+  rmItems.forEach(el => { if (reduce || el.getBoundingClientRect().top < innerHeight * .85) el.classList.add("lit"); });
+}
+addEventListener("scroll", rmScroll, { passive: true }); rmScroll();
+document.getElementById("rmFilter").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#rmFilter button").forEach(x => x.classList.toggle("on", x === b));
+  rm.querySelectorAll("li").forEach(li => li.classList.toggle("off", !!b.dataset.t && !li.dataset.t.split(" ").includes(b.dataset.t)));
+});
 
 // ---- scroll progress + "how it works" line ----
 const prog = document.getElementById("prog"), steps = document.getElementById("steps");
