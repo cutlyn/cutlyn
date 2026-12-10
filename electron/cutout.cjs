@@ -41,7 +41,7 @@ function registerCutoutIpc({ ipcMain, app, getWin, ffmpeg, cacheDir }) {
         for (const x of [out + ".part.webm", out + ".matte.mp4"]) { if (!settled) try { fs.unlinkSync(x); } catch {} }
         finish(reject, new Error(child.killedByUser ? "cancelled" : `Cutting out stopped unexpectedly (code ${code})${errText.trim() ? ": " + errText.trim().split("\n").filter(Boolean).pop().slice(0, 200) : ". Your Mac may be low on memory."}`));
       });
-      child.postMessage({ file, start, duration, fps: f, outW, outH, out, modelPath: modelPath(), ffmpeg, ortPath: "onnxruntime-node" });
+      child.postMessage({ file, start, duration, fps: f, outW, outH, out, modelPath: modelPath(), ffmpeg, ortPath: require("./platform.cjs").ortPath() });
     });
   });
 

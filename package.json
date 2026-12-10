@@ -11,9 +11,10 @@
     "typecheck": "tsc --noEmit",
     "start": "vite build && electron .",
     "dist": "vite build && electron-builder --mac dmg --arm64 -c.directories.output=release-next",
-    "speech": "swiftc -sdk /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk -O -target arm64-apple-macos13 native/cwspeech.swift -o build/bin/cwspeech -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker native/cwspeech-Info.plist",
+    "speech": "swiftc -sdk /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk -O -target arm64-apple-macos12 native/cwspeech.swift -o build/bin/cwspeech-arm64 -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker native/cwspeech-Info.plist && swiftc -sdk /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk -O -target x86_64-apple-macos12 native/cwspeech.swift -o build/bin/cwspeech-x64 -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker native/cwspeech-Info.plist && lipo -create build/bin/cwspeech-arm64 build/bin/cwspeech-x64 -output build/bin/cwspeech && rm build/bin/cwspeech-arm64 build/bin/cwspeech-x64",
     "dist:win": "vite build && electron-builder --win nsis --x64 -c.directories.output=release-win",
-    "tools": "node scripts/fetch-tools.cjs"
+    "tools": "node scripts/fetch-tools.cjs",
+    "dist:intel": "vite build && electron-builder --mac dmg --x64 -c.directories.output=release-intel"
   },
   "build": {
     "appId": "app.cutlyn.editor",
@@ -25,12 +26,14 @@
       "package.json",
       "build/icon.png",
       "!node_modules/ffprobe-static/bin/linux/**",
-      "!node_modules/onnxruntime-node/bin/napi-v*/linux/**"
+      "!node_modules/onnxruntime-node/bin/napi-v*/linux/**",
+      "!node_modules/onnxruntime-node-x64/**"
     ],
     "asarUnpack": [
       "node_modules/ffmpeg-static/**",
       "node_modules/ffprobe-static/**",
-      "node_modules/onnxruntime-node/bin/**"
+      "node_modules/onnxruntime-node/bin/**",
+      "node_modules/onnxruntime-node-x64/bin/**"
     ],
     "mac": {
       "category": "public.app-category.video",
@@ -51,9 +54,10 @@
         "!node_modules/ffprobe-static/bin/linux/**",
         "!node_modules/onnxruntime-node/bin/napi-v*/linux/**",
         "!node_modules/ffprobe-static/bin/win32/**",
-        "!node_modules/ffprobe-static/bin/darwin/x64/**",
         "!node_modules/onnxruntime-node/bin/napi-v*/win32/**",
-        "!node_modules/onnxruntime-node/bin/napi-v*/darwin/x64/**"
+        "!node_modules/onnxruntime-node/bin/napi-v*/darwin/x64/**",
+        "!node_modules/onnxruntime-node-x64/bin/napi-v*/linux/**",
+        "!node_modules/onnxruntime-node-x64/bin/napi-v*/win32/**"
       ],
       "extraResources": [
         {
@@ -77,7 +81,8 @@
             "cwspeech"
           ]
         }
-      ]
+      ],
+      "minimumSystemVersion": "12.0"
     },
     "dmg": {
       "title": "Cutlyn",
@@ -98,7 +103,7 @@
           "path": "/Applications"
         }
       ],
-      "artifactName": "Cutlyn-mac-arm64.${ext}"
+      "artifactName": "Cutlyn-mac-${arch}.${ext}"
     },
     "directories": {
       "output": "release"
@@ -125,7 +130,8 @@
         "!node_modules/ffmpeg-static/ffmpeg.exe",
         "!node_modules/ffprobe-static/bin/**",
         "!node_modules/onnxruntime-node/bin/napi-v*/darwin/**",
-        "!node_modules/onnxruntime-node/bin/napi-v*/win32/arm64/**"
+        "!node_modules/onnxruntime-node/bin/napi-v*/win32/arm64/**",
+        "!node_modules/onnxruntime-node-x64/**"
       ],
       "extraResources": [
         {
@@ -175,13 +181,15 @@
       "uninstallDisplayName": "Cutlyn"
     },
     "publish": null,
-    "afterSign": "build/adhoc-sign.cjs"
+    "afterSign": "build/adhoc-sign.cjs",
+    "afterPack": "build/mac-arch.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
     "ffmpeg-static": "^5.3.0",
     "ffprobe-static": "^3.1.0",
-    "onnxruntime-node": "^1.31.1"
+    "onnxruntime-node": "^1.31.1",
+    "onnxruntime-node-x64": "npm:onnxruntime-node@1.23.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

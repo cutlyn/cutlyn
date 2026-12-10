@@ -4,6 +4,7 @@
 //
 //   npm run tools            tools for this computer (Mac or Windows) + the AI models
 //   npm run tools -- win     the Windows tools too (to build the Windows installer from a Mac)
+//   (on a Mac, the Intel-Mac ffmpeg is fetched too, for `npm run dist:intel`)
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -79,9 +80,28 @@ async function mac() {
   fs.chmodSync(path.join(D, "yt-dlp_macos"), 0o755);
 }
 
+/** ffmpeg + ffprobe for Intel Macs (ffmpeg-static only installs the one for the Mac it runs on). */
+async function macIntel() {
+  const D = path.join(ROOT, "vendor-mac-x64");
+  const tag = "b6.1.1", base = `https://github.com/eugeneware/ffmpeg-static/releases/download/${tag}/`;
+  const items = [
+    { name: "ffmpeg", gz: "929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106", raw: "ebdddc936f61e14049a2d4b549a412b8a40deeff6540e58a9f2a2da9e6b18894" },
+  ];
+  for (const it of items) {
+    const out = path.join(D, it.name);
+    if (fs.existsSync(out) && sha(out) === it.raw) continue;
+    const gz = await download(base + `${it.name}-darwin-x64.gz`, path.join(CACHE, `${it.name}-darwin-x64.gz`), it.gz);
+    const data = require("zlib").gunzipSync(fs.readFileSync(gz));
+    if (crypto.createHash("sha256").update(data).digest("hex") !== it.raw) throw new Error(`${it.name}-darwin-x64: unpacked checksum mismatch`);
+    fs.mkdirSync(D, { recursive: true }); fs.writeFileSync(out, data); fs.chmodSync(out, 0o755);
+  }
+  const lic = await download(base + "darwin-x64.LICENSE", path.join(CACHE, "ffmpeg-darwin-x64.LICENSE"), "2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af");
+  fs.copyFileSync(lic, path.join(D, "ffmpeg.LICENSE"));
+}
+
 (async () => {
   for (const m of MODELS) await download(m.url, path.join(ROOT, m.file), m.hash);
   if (want.has("win")) await win();
-  if (want.has("mac")) await mac();
+  if (want.has("mac")) { await mac(); await macIntel(); }
   console.log("All tools are in place.");
 })().catch((e) => { console.error("\n" + e.message); process.exit(1); });

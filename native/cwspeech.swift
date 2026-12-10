@@ -31,7 +31,7 @@ func run() {
   let req = SFSpeechURLRecognitionRequest(url: url)
   req.shouldReportPartialResults = false
   req.requiresOnDeviceRecognition = rec.supportsOnDeviceRecognition
-  req.addsPunctuation = true
+  if #available(macOS 13, *) { req.addsPunctuation = true } // macOS 12: captions without automatic punctuation
   req.taskHint = .dictation
   rec.recognitionTask(with: req) { result, error in
     if let r = result, r.isFinal {

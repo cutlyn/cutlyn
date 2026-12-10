@@ -59,4 +59,14 @@ function fastH264(q = 76) {
 
 const diskFull = (what = "") => `Your ${MACHINE} ${what || "is out of disk space"}. Free some space and try again.`;
 
-module.exports = { IS_WIN, IS_MAC, FFMPEG, FFPROBE, YTDLP, WHISPER, WHISPER_MODEL, MACHINE, hwEncoder, hwArgs, fastH264, unpacked, diskFull, winRes };
+/**
+ * What the AI helpers (voice separation, cutout) require for ONNX Runtime. Intel Macs use 1.23 (the last version with
+ * Intel Mac support), which the packaged app carries unpacked (build/mac-arch.cjs copies it in), so it's loaded by path.
+ */
+function ortPath() {
+  if (process.platform !== "darwin" || process.arch !== "x64") return "onnxruntime-node";
+  const packed = path.join(process.resourcesPath || "", "app.asar.unpacked", "node_modules", "onnxruntime-node-x64");
+  return require("fs").existsSync(packed) ? packed : "onnxruntime-node-x64";
+}
+
+module.exports = { ortPath, IS_WIN, IS_MAC, FFMPEG, FFPROBE, YTDLP, WHISPER, WHISPER_MODEL, MACHINE, hwEncoder, hwArgs, fastH264, unpacked, diskFull, winRes };

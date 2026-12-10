@@ -33,7 +33,7 @@ function registerSeparateIpc({ ipcMain, app, getWin, ffmpeg, cacheDir }) {
         else if (m.type === "error") finish(reject, new Error(/ENOSPC|no space/i.test(m.message) ? "Your Mac is out of disk space. Free some space and try again." : m.message));
       });
       child.on("exit", (code) => finish(reject, new Error(child.killedByUser ? "cancelled" : `Voice separation stopped unexpectedly (code ${code})${errText.trim() ? ": " + errText.trim().split("\n").filter(Boolean).pop().slice(0, 200) : ". Your Mac may be low on memory."}`)));
-      child.postMessage({ file, start, duration, voiceOut, musicOut, modelPath: modelPath(), ffmpeg, ortPath: "onnxruntime-node" });
+      child.postMessage({ file, start, duration, voiceOut, musicOut, modelPath: modelPath(), ffmpeg, ortPath: require("./platform.cjs").ortPath() });
     });
   });
 

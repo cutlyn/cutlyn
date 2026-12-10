@@ -20,7 +20,8 @@ The old `Cutlyn-PC-source.zip` / `Cutwave-PC-source.zip` copy is out of date: do
 ## Releasing a new version (free, via GitHub Releases)
 1. Bump `"version"` in `package.json` (e.g. 1.0.1). The app's update notice compares against this.
 2. Build: on the PC `npm run dist:win` → `release-win/Cutlyn-Setup-x64.exe`; on the Mac `npm run dist`
-   → `release-next/Cutlyn-mac-arm64.dmg` (Mac builds need the Mac; Windows builds can be made on either).
+   → `release-next/Cutlyn-mac-arm64.dmg`, and `npm run dist:intel` → `release-intel/Cutlyn-mac-x64.dmg` for Intel Macs
+   (Mac builds need the Mac; Windows builds can be made on either). Release all three files.
 3. `gh release create v1.0.1 <files> --title "Cutlyn 1.0.1" --notes "..."`. Keep the file names exactly as above:
    the website's download buttons point at `releases/latest/download/<that name>`.
 4. The app checks GitHub's latest release on start and shows "A new version is available" with a download button.
@@ -71,6 +72,21 @@ with a build of commit caa7fe1 (so installed copies get no update notice). The `
 as they were; the next Mac build picks up the captions shortcut change.
 Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg.exe` (added), or the installer grows ~22 MB.
 
+## Older Macs and 4 GB computers (added 2026-12-10, on the `next` branch until released)
+- **Intel Macs**: `npm run dist:intel`. `build/mac-arch.cjs` (afterPack) keeps only the right kind's tools: the Intel ffmpeg
+  from `vendor-mac-x64/` (fetched by `npm run tools` on a Mac, pinned SHA-256), and ONNX Runtime **1.23** installed as
+  `onnxruntime-node-x64` (1.31 has no Intel Mac binary). electron-builder skips aliased packages, so the hook copies it
+  into `app.asar.unpacked` and `ortPath()` in `electron/platform.cjs` loads it by path. 1.23 crashes while shutting
+  down, so the Intel AI helpers end with SIGKILL after sending their result. Test Intel builds on an Apple-silicon Mac
+  with `arch -x86_64 release-intel/mac/Cutlyn.app/Contents/MacOS/Cutlyn` (Rosetta).
+- Minimum is **macOS 12 Monterey** (Electron 45's floor): roughly 2015-and-newer Macs. The speech helper is universal
+  and built for macOS 12 (`npm run speech`); punctuation in captions needs macOS 13.
+- **Low-memory mode** (`src/engine/lowmem.ts`): on by itself at 6 GB or less, switch on the home screen. Lighter edit
+  copies (`.proxy-s.mp4`, 1280), mono 22 kHz preview sound made by ffmpeg (`media:pcm`; export still uses the originals,
+  and effect clips are rendered from a full-quality decode of just their part), only timeline files' sound is decoded,
+  preview starts at Half. In every mode, only a few video players stay loaded (`trim` in `engine/player.ts`) and files
+  over 20 minutes get the lighter preview sound. Fake a small machine in tests with `CUTLYN_FAKE_MEM_GB=4`.
+
 ## Testing
 - Self-tests: `CUTLYN_SELFTEST=<path to a test module>` (exports `async (win, app) => {}`) and
   `CUTLYN_USERDATA=<a scratch folder>`, then `npx electron .`. See the top and bottom of `electron/main.cjs`.
@@ -90,4 +106,4 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
 ## Ideas (not started; the user picks)
 Copy an edit's style from a TikTok link (recommended next), drop finder with auto build-up, song structure map,
 motion-matched cuts, a deeper keyframe/graph editor, more effects and transitions, loop maker, hook checker,
-shot search by description, stabilisation, chroma key, auto-ducking, an Intel-Mac build, Microsoft Store version.
+shot search by description, stabilisation, chroma key, auto-ducking, Microsoft Store version.

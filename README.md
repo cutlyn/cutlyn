@@ -18,7 +18,7 @@ and Cutlyn finds the beats, cuts to the lyrics and makes your effects move with 
 Everything runs on your own computer; your clips are never uploaded.
 
 ## Installing
-- **Mac** (Apple silicon, macOS 12+): open the `.dmg`, drag Cutlyn to Applications. The first time, go to
+- **Mac** (macOS 12+; `Cutlyn-mac-arm64.dmg` for Apple silicon, `Cutlyn-mac-x64.dmg` for Intel): open the `.dmg`, drag Cutlyn to Applications. The first time, go to
   System Settings → Privacy & Security and click **Open Anyway** (the app isn't signed with a paid Apple certificate).
 - **Windows** (10/11, 64-bit): run the installer. If SmartScreen appears, click **More info → Run anyway**.
 

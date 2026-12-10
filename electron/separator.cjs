@@ -183,6 +183,9 @@ if (process.parentPort) {
     } catch (e) {
       process.parentPort.postMessage({ type: "error", message: String(e?.message || e) });
     }
-    setTimeout(() => process.exit(0), 50);
+    // ONNX Runtime 1.23 (Intel Macs) crashes while shutting down ("mutex lock failed"), after the work is done:
+    // end that helper at once instead of a normal exit, so macOS doesn't report a crash
+    if (/onnxruntime-node-x64/.test(String(data.ortPath))) setTimeout(() => process.kill(process.pid, "SIGKILL"), 50);
+    else setTimeout(() => process.exit(0), 50);
   });
 }

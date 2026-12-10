@@ -12,3 +12,4 @@ build/bin/
 .DS_Store
 Thumbs.db
 *.log
+vendor-mac-x64/
