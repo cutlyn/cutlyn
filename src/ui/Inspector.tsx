@@ -126,8 +126,8 @@ function AdjustLayerInspector({ c, adv }: { c: Clip; adv: boolean }) {
       <Section title="Adjustment layer" icon={<Layers size={14} />}>
         <p className="hint" style={{ marginTop: 0 }}>Changes everything below it{onText ? ", text included," : ""} while it's on the timeline: {below} clip{below === 1 ? "" : "s"} right now. Stretch it to cover more, or drag it to a lower track to leave clips out.</p>
         <Slider label="Strength" value={c.transform.opacity} min={0} max={1} step={0.01} fmt={(v) => `${Math.round(v * 100)}%`} onLive={(v) => liveClip(c.id, (x) => { x.transform.opacity = v; })} />
-        <Slider label="Fade in" value={c.fadeIn} min={0} max={Math.min(3, c.duration)} step={0.01} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeIn = v; })} />
-        <Slider label="Fade out" value={c.fadeOut} min={0} max={Math.min(3, c.duration)} step={0.01} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeOut = v; })} />
+        <Slider label="Fade in" value={c.fadeIn} min={0} max={Math.max(0.01, c.duration - c.fadeOut)} step={0.01} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeIn = v; })} />
+        <Slider label="Fade out" value={c.fadeOut} min={0} max={Math.max(0.01, c.duration - c.fadeIn)} step={0.01} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeOut = v; })} />
       </Section>
       <LookSection c={c} adv={adv} />
       <AdjustSection c={c} />
@@ -225,8 +225,8 @@ function VisualInspector({ c, adv }: { c: Clip; adv: boolean }) {
         <Section title="Blend & fades" icon={<SlidersHorizontal size={14} />}>
           <div className="row"><label>Blend</label><select className="select" value={c.blend} onChange={(e) => commitClip(c.id, (x) => { x.blend = e.target.value as any; })}>
             <option value="normal">Normal</option><option value="screen">Screen (overlays, light leaks)</option><option value="add">Add</option><option value="multiply">Multiply</option></select></div>
-          <Slider label="Fade in" value={c.fadeIn} min={0} max={Math.min(3, c.duration)} step={0.01} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeIn = v; })} />
-          <Slider label="Fade out" value={c.fadeOut} min={0} max={Math.min(3, c.duration)} step={0.01} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeOut = v; })} />
+          <Slider label="Fade in" value={c.fadeIn} min={0} max={Math.max(0.01, c.duration - c.fadeOut)} step={0.01} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeIn = v; })} />
+          <Slider label="Fade out" value={c.fadeOut} min={0} max={Math.max(0.01, c.duration - c.fadeIn)} step={0.01} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeOut = v; })} />
           <Slider label="Duration" value={c.duration} min={0.1} max={Math.max(c.duration * 2, 10)} step={0.01} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.duration = v; })} />
         </Section>
       )}
@@ -750,8 +750,8 @@ function AudioInspector({ c, adv }: { c: Clip; adv: boolean }) {
     <>
       <Section title="Volume" icon={<Volume2 size={14} />}>
         <Slider label="Volume" value={c.volume} min={0} max={2} fmt={(v) => `${Math.round(v * 100)}%`} onLive={(v) => liveClip(c.id, (x) => { x.volume = v; })} />
-        <Slider label="Fade in" value={c.fadeIn} min={0} max={Math.min(5, c.duration)} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeIn = v; })} />
-        <Slider label="Fade out" value={c.fadeOut} min={0} max={Math.min(5, c.duration)} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeOut = v; })} />
+        <Slider label="Fade in" value={c.fadeIn} min={0} max={Math.max(0.01, c.duration - c.fadeOut)} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeIn = v; })} />
+        <Slider label="Fade out" value={c.fadeOut} min={0} max={Math.max(0.01, c.duration - c.fadeIn)} suffix="s" onLive={(v) => liveClip(c.id, (x) => { x.fadeOut = v; })} />
         <div className="row"><label>Mute</label><Toggle on={c.muted} onChange={(v) => commitClip(c.id, (x) => { x.muted = v; })} /></div>
           <DuckRole c={c} />
       </Section>

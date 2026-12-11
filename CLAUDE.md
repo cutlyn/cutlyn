@@ -121,6 +121,9 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
 - **Find a shot** (`src/ui/Shots.tsx`, `src/engine/shots.ts`, `electron/shots.cjs` + `clipper.cjs`, ⌥⌘D): CLIP ViT-B/32
   (8-bit ONNX, `models/clip-*.onnx` + `clip-tokenizer.json`, pure-JS tokenizer) embeds a frame a second, cached in
   `media-cache/shots`; searches rank frames by cosine and join neighbours into moments. ~2 s per minute of video.
+- **Fade handles** (`Fades` in `Timeline.tsx`): knobs on a clip's top corners drag `fadeIn`/`fadeOut` to any length (they stop where
+  the other fade starts; double-click removes one); the fade is drawn on the clip and audio waveforms are scaled by `fadeEnv`.
+  Inspector fade sliders go up to the clip length.
 - Assistant: `find_shot`, `stabilize_clip`, `group_clips`/`ungroup`, `set_keyframes` with `effect:<n>:<setting>`, `motion_blur`.
 
 ## Testing

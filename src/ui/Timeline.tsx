@@ -335,11 +335,56 @@ const ClipView = memo(function ClipView({ c, zoom, media, sel, h, isBeatSrc, vie
       </div>
       {c.effects.length > 0 && <div className="fx-dot"><span>✦ {c.effects.length}</span></div>}
       {w > 30 && <KeyDiamonds c={c} zoom={zoom} />}
+      {c.kind !== "camera" && w > 24 && <Fades c={c} zoom={zoom} w={w} h={h} />}
       <div className="hdl l" onPointerDown={(e) => { if (e.button === 0) onDown(e, c, "l"); }} />
       <div className="hdl r" onPointerDown={(e) => { if (e.button === 0) onDown(e, c, "r"); }} />
     </div>
   );
 });
+
+/** How loud/visible a clip is at local time t because of its fades (0..1), as the timeline draws it. */
+export const fadeEnv = (c: Clip, t: number) => Math.max(0, Math.min(1, c.fadeIn > 0 ? t / c.fadeIn : 1, c.fadeOut > 0 ? (c.duration - t) / c.fadeOut : 1));
+
+/** Fades drawn on the clip (the faded part shaded, with the fade line), and knobs on the top corners to drag them
+ *  inwards, any length (CapCut-style). Works for sound and picture: one fade does both. */
+function Fades({ c, zoom, w, h }: { c: Clip; zoom: number; w: number; h: number }) {
+  const [drag, setDrag] = useState<null | { side: "in" | "out"; v: number }>(null);
+  const fi = Math.min(c.fadeIn, c.duration) * zoom, fo = Math.min(c.fadeOut, c.duration) * zoom;
+  const start = (e: React.PointerEvent, side: "in" | "out") => {
+    if (e.button !== 0) return;
+    e.stopPropagation(); e.preventDefault();
+    const st = useStore.getState(); if (!st.selection.includes(c.id)) st.select([c.id]);
+    const x0 = e.clientX, v0 = side === "in" ? c.fadeIn : c.fadeOut, el = e.currentTarget as HTMLElement;
+    el.setPointerCapture(e.pointerId); st.beginGesture(); setDrag({ side, v: v0 });
+    const move = (ev: PointerEvent) => {
+      const cur = useStore.getState().project.clips.find((x) => x.id === c.id); if (!cur) return;
+      const other = side === "in" ? cur.fadeOut : cur.fadeIn, dx = (ev.clientX - x0) / zoom;
+      let v = Math.max(0, Math.min(cur.duration - other, v0 + (side === "in" ? dx : -dx)));
+      if (v * zoom < 3) v = 0; // a tiny drag back to the corner means no fade
+      v = Math.round(v * 100) / 100;
+      useStore.getState().live((p) => { const x = p.clips.find((y) => y.id === c.id); if (x) { if (side === "in") x.fadeIn = v; else x.fadeOut = v; } });
+      setDrag({ side, v });
+    };
+    const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); useStore.getState().endGesture(); setDrag(null); };
+    el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  };
+  const reset = (e: React.MouseEvent, side: "in" | "out") => { e.stopPropagation(); useStore.getState().commit((p) => { const x = p.clips.find((y) => y.id === c.id); if (x) { if (side === "in") x.fadeIn = 0; else x.fadeOut = 0; } }); };
+  return (
+    <>
+      {(fi > 0 || fo > 0) && (
+        <svg className="fade-art" width={w} height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none">
+          {fi > 0 && <><path d={`M0 0 L${fi} 0 L0 ${h} Z`} className="fade-shade" /><path d={`M0 ${h} L${fi} 0`} className="fade-line" /></>}
+          {fo > 0 && <><path d={`M${w} 0 L${w - fo} 0 L${w} ${h} Z`} className="fade-shade" /><path d={`M${w - fo} 0 L${w} ${h}`} className="fade-line" /></>}
+        </svg>
+      )}
+      <div className={"fade-knob in" + (c.fadeIn > 0 ? " on" : "")} style={{ left: Math.max(9, Math.min(fi, w - 9)) }} title={c.fadeIn > 0 ? `Fade in: ${c.fadeIn.toFixed(2)} s (drag to change, double-click to remove)` : "Drag right to fade in"}
+        onPointerDown={(e) => start(e, "in")} onDoubleClick={(e) => reset(e, "in")} />
+      <div className={"fade-knob out" + (c.fadeOut > 0 ? " on" : "")} style={{ left: Math.max(9, Math.min(w - fo, w - 9)) }} title={c.fadeOut > 0 ? `Fade out: ${c.fadeOut.toFixed(2)} s (drag to change, double-click to remove)` : "Drag left to fade out"}
+        onPointerDown={(e) => start(e, "out")} onDoubleClick={(e) => reset(e, "out")} />
+      {drag && <div className="fade-tip" style={{ left: drag.side === "in" ? Math.min(fi, w - 40) : Math.max(40, w - fo) }}>{drag.side === "in" ? "Fade in" : "Fade out"} {drag.v.toFixed(1)} s</div>}
+    </>
+  );
+}
 
 /** Keyframe times on a clip (position, scale, 3D, masks…) as small diamonds; click one to jump there. */
 function KeyDiamonds({ c, zoom }: { c: Clip; zoom: number }) {
@@ -384,7 +429,8 @@ function Wave({ c, media, zoom, h, visL, visR }: { c: Clip; media: Media; zoom: 
       const s0 = c.in + ((visL + x) / zoom) * c.speed, s1 = c.in + ((visL + x + 1) / zoom) * c.speed;
       let mn = 0, mx = 0; const b0 = Math.floor(s0 * 120), b1 = Math.max(b0 + 1, Math.floor(s1 * 120));
       for (let b = b0; b < b1 && b < nb; b++) { if (b < 0) continue; mn = Math.min(mn, pk[b * 2]); mx = Math.max(mx, pk[b * 2 + 1]); }
-      const y0 = mid - mx * amp, y1 = mid - mn * amp; g.fillRect(x, y0, 1, Math.max(1, y1 - y0));
+      const env = fadeEnv(c, (visL + x + 0.5) / zoom);
+      const y0 = mid - mx * amp * env, y1 = mid - mn * amp * env; g.fillRect(x, y0, 1, Math.max(1, y1 - y0));
     }
   });
   return pk ? <canvas ref={ref} className="wave" /> : null;

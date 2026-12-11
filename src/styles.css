@@ -753,3 +753,15 @@ body.win .home-drag { height: 51px; margin-bottom: -51px; }
 .sf-play { position: absolute; right: 6px; bottom: 6px; color: #fff; opacity: 0; transition: opacity .15s; filter: drop-shadow(0 1px 2px #000); }
 .sf-pic:hover .sf-play { opacity: 1; }
 .sf-best { position: absolute; left: 6px; top: 6px; font-size: 10px; padding: 2px 6px; border-radius: 6px; background: var(--accent); color: #fff; }
+
+/* fades on timeline clips: shaded part + line, corner knobs to drag (any length) */
+.clip .fade-art { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
+.clip .cl { z-index: 2; }
+.clip .fade-shade { fill: rgba(0,0,0,.45); }
+.clip .fade-line { stroke: rgba(255,255,255,.85); stroke-width: 1.5; fill: none; vector-effect: non-scaling-stroke; }
+.clip .fade-knob { position: absolute; top: 3px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: #fff; border: 2px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(0,0,0,.6); cursor: ew-resize; z-index: 3; opacity: 0; transition: opacity .12s, transform .12s; }
+.clip:hover .fade-knob, .clip.sel .fade-knob, .clip .fade-knob.on { opacity: 1; }
+.clip .fade-knob:hover { transform: scale(1.3); }
+.clip .fade-tip { position: absolute; top: 16px; transform: translateX(-50%); background: rgba(10,11,17,.92); color: #fff; font-size: 10.5px; font-weight: 600;
+  padding: 2px 6px; border-radius: 5px; white-space: nowrap; pointer-events: none; z-index: 4; border: 1px solid rgba(255,255,255,.12); }
