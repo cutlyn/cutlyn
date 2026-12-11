@@ -10,14 +10,8 @@ Tags: **AE** = an After Effects tool · **Alight** = beats Alight Motion · **Ca
 - **1.0**: beat sync, lyric cuts, music-reactive effects, colour match, captions, voice split, link import, masks,
   3D layers and camera, speed curves, the assistant.
 - **1.1**: character finder, AI upscale, green screen, auto-ducking, live assistant replies, Intel Macs, 4 GB mode.
-
-## 1.2: Motion
-- Keyframe any effect setting (glow, blur, shake…) with the graph editor. *Alight, AE*
-- Motion blur on any clip or text, from its real movement (like RSMB / Force Motion Blur). *AE*
-- Groups: combine layers into one that moves and takes effects together (like precomps). *AE, Alight*
-- Warp-style stabiliser for shaky footage. *Stability, AE*
-- Find a shot by describing it ("explosion", "close-up crying"). *AI*
-- Fade handles on the timeline: drag a clip's corner to fade sound (and picture) in or out for as long as you like, with the fade drawn on the clip. *CapCut*
+- **1.2 Motion**: keyframe any effect setting, motion blur, groups, stabiliser, find a shot by describing it,
+  CapCut-style fade handles on the timeline (any length).
 
 ## 1.3: Draw and animate
 - Shape layers: freehand and vector drawing, trim paths (lines that draw themselves), repeaters. *AE, Alight*

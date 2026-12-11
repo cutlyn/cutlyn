@@ -77,7 +77,9 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
   from `vendor-mac-x64/` (fetched by `npm run tools` on a Mac, pinned SHA-256), and ONNX Runtime **1.23** installed as
   `onnxruntime-node-x64` (1.31 has no Intel Mac binary). electron-builder skips aliased packages, so the hook copies it
   into `app.asar.unpacked` and `ortPath()` in `electron/platform.cjs` loads it by path. 1.23 crashes while shutting
-  down, so the Intel AI helpers end with SIGKILL after sending their result. Test Intel builds on an Apple-silicon Mac
+  down, so the Intel AI helpers end with SIGKILL after sending their result.
+  Intel VideoToolbox (and Intel builds under Rosetta) rejects `-q:v`, so `hwEncoder()` test-encodes with it first and falls
+  back to x264 (`platform.cjs`); without that, stabilise, reverse, smooth slow-mo and "Fastest" export failed on Intel. Test Intel builds on an Apple-silicon Mac
   with `arch -x86_64 release-intel/mac/Cutlyn.app/Contents/MacOS/Cutlyn` (Rosetta).
 - Minimum is **macOS 12 Monterey** (Electron 45's floor): roughly 2015-and-newer Macs. The speech helper is universal
   and built for macOS 12 (`npm run speech`); punctuation in captions needs macOS 13.
@@ -110,7 +112,7 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
   and `find_character` (returns a numbered faces image). Test without a key against a local fake API via `ANTHROPIC_BASE_URL`.
 - Website: "Just added" section with code-drawn demos, update timeline (the `ROADMAP` list in its script, kept in step with `ROADMAP.md`), FAQ.
 
-## 1.2 Motion (added 2026-12-10, on the `next` branch until released)
+## 1.2 Motion (released 2026-12-11 as 1.2.0)
 - **Effect keyframes** (`src/engine/keys.ts`): any numeric effect setting can be keyed (`EffectInst.keys`, prop ids
   `fx:<uid>:<param>`), shown in the graph editor; splits carry the animation over (`splitKeys`).
 - **Motion blur**: `Project.mblur` / `Clip.mblur` (0-3, 1 = 180° shutter) scale the compositor's sample count and shutter.
@@ -144,7 +146,7 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
 
 ## Plan
 The plan to 2.0 is in `ROADMAP.md` (goal: beat Alight Motion and CapCut, add After Effects tools, plus AI and stability in
-every update). Next is 1.2: Motion. When a version ships, mark it released in both `ROADMAP.md` and the website timeline.
+every update). 1.2 Motion shipped 2026-12-11; next is 1.3: Draw and animate. When a version ships, mark it released in both `ROADMAP.md` and the website timeline.
 
 ## Older ideas (not in the plan yet)
 Copy an edit's style from a TikTok link (recommended next), drop finder with auto build-up, song structure map,
