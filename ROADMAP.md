@@ -80,9 +80,29 @@ Tags: **AE** = an After Effects tool · **Alight** = beats Alight Motion · **Ca
 - Smarter assistant: plans a whole edit, then checks and fixes its own work. *AI*
 
 ## 2.0: The big one
+**Workspace and timeline**
 - Redesigned workspace: panels you can move and save as layouts. *AE*
 - Nested timelines and multi-cam editing. *AE, CapCut*
+- Custom keyboard shortcuts, with After Effects, Premiere and CapCut presets. *AE*
+
+**Pro tools**
+- Pro colour page: colour wheels, curves, HSL and video scopes (waveform, vectorscope). *AE, CapCut*
+- 3D scenes: bring in 3D models, add lights and fly the camera around them. *AE, Alight*
+- Audio mixer with per-track EQ, compressor, reverb and level meters. *CapCut, Stability*
+
+**AI**
+- Fit song to length: cut a song to your edit's exact length with seamless loops. *AI, CapCut*
+- Edit coach: watches your finished edit and gives notes with timestamps (pacing, hook, sync). *AI*
+- Export everywhere at once: 9:16, 1:1 and 16:9 versions, each reframed automatically. *AI, CapCut*
+
+**Share**
 - Community gallery for presets, packs and templates inside the app. *Alight*
 - Add-on effects: anyone can make and share new effects. *AE*
+- Send to phone: scan a QR code and the export lands on your phone. *CapCut*
+- Post straight to TikTok and YouTube from the export window. *CapCut*
+
+**Stability**
+- Render queue: queue several exports and keep editing while they run. *AE, Stability*
+- Faster rendering engine: effects fully on the graphics chip for smooth 4K previews. *Stability*
 - Cutlyn in more languages, plus a Microsoft Store version. *Stability*
 - Full stability audit before release. *Stability*
