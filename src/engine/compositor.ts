@@ -554,7 +554,8 @@ export class Compositor {
     const [sw, sh] = frame ? srcSize(frame) : [this.lastSize.get(key)?.[0] || W, this.lastSize.get(key)?.[1] || H];
     if (frame) this.lastSize.set(key, [sw, sh]);
 
-    const fps = p.fps || 30; const shutter = 0.5 / fps;
+    // motion blur: the layer is smeared along its own movement during the shutter (amount 1 = a film camera's 180° shutter)
+    const fps = p.fps || 30; const mbAmt = Math.max(0, Math.min(3, c.mblur ?? p.mblur ?? 1)); const shutter = Math.max(1e-4, 0.5 / fps * mbAmt);
     const fx1 = evalClip(c, T, W, H, B, extra), fx0 = evalClip(c, T - shutter, W, H, B, extra);
     if (c.follow) {
       const [ax, ay] = followOffset(p, c, T, W, H, B), [bx, by] = followOffset(p, c, T - shutter, W, H, B);
@@ -569,7 +570,7 @@ export class Compositor {
       const [ux, vx] = applyM(M1, x + 1, y), [uy, vy] = applyM(M1, x, y + 1);
       motion = Math.max(motion, Math.hypot((u1 - u0) / (Math.hypot(ux - u1, vx - v1) || 1e-9), (v1 - v0) / (Math.hypot(uy - u1, vy - v1) || 1e-9)) / Math.SQRT2);
     }
-    const samples = Math.max(1, Math.min(24, Math.round((motion / 1.5) * fx1.motionBlur)));
+    const samples = mbAmt <= 0 ? 1 : Math.max(1, Math.min(32, Math.round((motion / 1.5) * fx1.motionBlur / Math.min(1, Math.sqrt(mbAmt)))));
 
     const L = this.P.layer.use(); this.f.a1.bind(); gl.disable(gl.BLEND);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);

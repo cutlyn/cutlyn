@@ -22,7 +22,7 @@ import { transitionsOnCuts, cutAtBeats } from "../engine/beatsync";
 import { EASES, keyEase } from "../engine/motion";
 import { SHAPES, shapePoints } from "../engine/shapes";
 import { MaskSection } from "./Masks";
-import { Shapes, SquareDashed, UserRound, UserSearch, Crosshair, Spline, Layers, Video, Box } from "lucide-react";
+import { RotateCcw, Shapes, SquareDashed, UserRound, UserSearch, Crosshair, Spline, Layers, Video, Box } from "lucide-react";
 import { CAMERA_MOVES, findCameraMove, cameraKeyframes } from "../presets/camera";
 import { SmoothSlowMo } from "./SlowMo";
 import { CurveEditor, CurvePresets, SpeedTools, toCustom, isPresetCurve } from "./Speed";
@@ -382,6 +382,17 @@ function FxSlider({ c, e, p }: { c: Clip; e: EffectInst; p: { key: string; label
       onClick={toggle}><Diamond size={12} fill={onKey ? "currentColor" : "none"} /></button>} />;
 }
 
+const mbFmt = (v: number) => (v <= 0.01 ? "Off" : Math.abs(v - 1) < 0.05 ? "Film (180°)" : `${Math.round(v * 180)}°`);
+/** Motion blur for one clip: follows the project's setting until changed. */
+function MotionBlurRow({ c }: { c: Clip }) {
+  const def = useStore((s) => s.project.mblur ?? 1);
+  return <>
+    <Slider label="Motion blur" title="How much this clip smears when it moves, zooms or turns (180° is like a film camera)" value={c.mblur ?? def} min={0} max={3} step={0.05} fmt={mbFmt}
+      onLive={(v) => liveClip(c.id, (x) => { x.mblur = v; })}
+      extra={c.mblur !== undefined ? <button className="icon-btn sm" title="Use the project's motion blur" onClick={() => commitClip(c.id, (x) => { delete x.mblur; })}><RotateCcw size={12} /></button> : undefined} />
+  </>;
+}
+
 type TFDef = { key: keyof Transform; label: string; min: number; max: number; step: number; fmt?: (v: number) => string; hint?: string };
 const deg = (v: number) => `${v.toFixed(1)}°`;
 /** Extra rows for a 3D layer. */
@@ -471,6 +482,7 @@ function TransformSection({ c, camera }: { c: Clip; camera?: boolean }) {
           label={`Move ${segs[0].i + 1} → ${segs[0].i + 2} · ${[...new Set(segs.map((sg) => ([...(camera ? TFCAM : TF), ...TF3D].find((t) => t.key === sg.k)?.label ?? String(sg.k)).replace("Position ", ""))).values()].join(", ")}`} />
       )}
       {hasMoves && !segs.length && <p className="hint" style={{ marginTop: 2 }}>Put the playhead between two keyframes to choose how that move eases.</p>}
+      {!camera && <MotionBlurRow c={c} />}
       <div className="flex mt8">
         <button className="btn sm" onClick={() => commitClip(c.id, (x) => { x.transform = { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 }; x.keyframes = {}; })}>Reset</button>
         <span className="hint">{Object.values(c.keyframes).reduce((n, k) => n + (k?.length || 0), 0)} keyframes</span>
@@ -677,6 +689,7 @@ function TextInspector({ c, adv }: { c: Clip; adv: boolean }) {
         <Slider label="Y" value={s.y} min={0} max={1} onLive={(v) => live((x) => { x.style.y = v; })} />
         <div className="pills">{[["Top", 0.18], ["Center", 0.5], ["Lower", 0.72], ["Caption", 0.82]].map(([l, v]) => <button key={l as string} className={"pill" + (Math.abs(s.y - (v as number)) < 0.01 ? " on" : "")} onClick={() => commit((x) => { x.style.y = v as number; x.style.x = 0.5; })}>{l}</button>)}</div>
         <p className="hint">Or drag the text right on the preview.</p>
+        {adv && <MotionBlurRow c={c} />}
       </Section>
       {adv && (
         <Section title="Typography" icon={<Type size={14} />}>
@@ -800,6 +813,7 @@ function ProjectInspector() {
         </div>
         <div className="row mt12"><label>Frame rate</label><Seg value={p.fps} onChange={(v) => S().commit((P) => { P.fps = v; })} options={[24, 25, 30, 60].map((f) => ({ v: f, l: String(f) }))} /></div>
         <div className="row"><label>Background</label><Color value={p.background} onChange={(v) => S().live((P) => { P.background = v; })} /></div>
+        <Slider label="Motion blur" title="How much anything that moves (text, stickers, zooms, 3D, camera moves) smears along its movement, like a real camera. Each clip can change it." value={p.mblur ?? 1} min={0} max={3} step={0.05} fmt={mbFmt} onLive={(v) => S().live((P) => { P.mblur = Math.abs(v - 1) < 0.03 ? undefined : v; })} />
       </Section>
       <Section title="Whole-video look" icon={<Palette size={14} />}>
         <div className="row"><select className="select" value={p.look?.id || "none"} onChange={(e) => S().setLook("project", e.target.value === "none" ? null : { id: e.target.value, amount: 1 })}>

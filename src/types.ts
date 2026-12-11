@@ -235,6 +235,8 @@ export interface Clip {
   threeD?: boolean;
   /** parented: this clip's transform is relative to that clip's (it moves, turns and scales with it) */
   parent?: string;
+  /** motion blur amount: 0 off, 1 = film (180° shutter), up to 3; unset = the project's */
+  mblur?: number;
 }
 
 /**
@@ -254,6 +256,8 @@ export interface Project {
   light3d?: number;
   /** auto-ducking: the music gets quieter (by `amount` dB) while voices or dialogue are heard */
   duck?: { on: boolean; amount: number };
+  /** default motion blur for every clip (see Clip.mblur); unset = 1 */
+  mblur?: number;
   version: 1; id: string; createdAt?: number; updatedAt?: number; name: string; width: number; height: number; fps: number; background: string;
   tracks: Track[]; clips: Clip[]; media: Media[]; look: LookRef | null; adjust: Partial<Adjust>;
   beatSourceClipId: string | null; markers: number[];
