@@ -13,11 +13,32 @@ Tags: **AE** = an After Effects tool · **Alight** = beats Alight Motion · **Ca
 - **1.2 Motion**: keyframe any effect setting, motion blur, groups, stabiliser, find a shot by describing it,
   CapCut-style fade handles on the timeline (any length).
 
-## 1.3: Draw and animate
-- Shape layers: freehand and vector drawing, trim paths (lines that draw themselves), repeaters. *AE, Alight*
-- Tracking v2: follows rotation and scale, and masks can follow too. *AE*
+## 1.3: Draw and animate (the big one)
+**Layer timeline**
+- After Effects-style layer timeline: one row per layer in drawing order, twirl-down property rows with their keyframes,
+  layer switches (show, solo, lock, parent, blend, motion blur), trimmable layer bars, a work area. *AE*
+- The current track timeline stays as an option; both show the same project. (Which is the default: still to decide.)
+- Keyframe tools: select many, copy/paste between layers, easy ease, speed graph next to the value graph. *AE*
+- Motion paths drawn in the preview, with draggable points and curve handles. *AE*
+
+**Drawing**
+- Shape layers: freehand and pen drawing, editable vectors, trim paths (lines that draw themselves), repeaters. *AE, Alight*
+- Shape morphing: keyframe a shape's outline (circle → star). *AE, Alight*
+- Gradient fills, dashed and tapered lines, glow strokes. *Alight*
+- Smart drawing cleanup: wobbly lines smoothed, rough circles snapped to perfect ones. *AI*
+
+**Text and effects**
+- Text animators: letter-by-letter and word-by-word animation with offsets and randomness; text on a path. *AE, Alight*
 - 30+ new effects and transitions. *Alight, CapCut*
+
+**AI**
+- Subject outline: a glowing or coloured outline that follows the person. *AI, CapCut*
+- Image to shapes: turn a logo or drawing into editable vector shapes. *AI, AE*
 - Copy an edit's style from a TikTok link. *AI*
+
+**Tracking and stability**
+- Tracking v2: follows rotation and scale, and masks can follow too. *AE*
+- A fast timeline with hundreds of layers, and an undo history list. *Stability*
 
 ## 1.4: AI tools
 - Drop finder with an automatic build-up into the drop. *AI*
