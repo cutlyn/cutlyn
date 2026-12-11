@@ -3,6 +3,7 @@ import { isLowMem } from "../engine/lowmem";
 import type { Clip, Media, Project, Track, TrackKind, TransitionInst, LookRef, EffectInst, TextData } from "../types";
 import { defaultParams } from "../presets/effects";
 import { splitTiming } from "../engine/time";
+import { splitKeys } from "../engine/keys";
 import { repairProject } from "./repair";
 
 export const uid = (p = "") => p + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
@@ -143,6 +144,7 @@ export const useStore = create<State>((set, get) => ({
         const tm = splitTiming(c, local); // speed curves carry on across the cut
         const right: Clip = { ...clone(c), id: uid("c_"), start: t, duration: c.duration - local, in: c.in + local * c.speed, transitionIn: null, ...tm.right };
         Object.assign(c, tm.left);
+        splitKeys(c, right, local); // animations carry on across the cut
         if (c.text && right.text) right.text.anim = { ...right.text.anim, wordTimes: undefined };
         c.duration = local; c.fadeOut = 0; right.fadeIn = 0;
         p.clips.push(right); newSel.push(right.id);

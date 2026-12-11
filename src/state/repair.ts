@@ -61,7 +61,18 @@ export function repairProject(p: Project): { project: Project; fixes: string[] }
     c.blend ||= "normal"; c.look ??= null; c.adjust ||= {}; c.transitionIn ??= null;
     if (!Array.isArray(c.effects)) { c.effects = []; fix("effects"); }
     c.effects = c.effects.filter((e) => e && typeof e.type === "string");
-    for (const e of c.effects) e.params ||= {};
+    for (const e of c.effects) {
+      e.params ||= {};
+      if (e.keys !== undefined) {
+        if (!e.keys || typeof e.keys !== "object") { delete e.keys; fix("effect keyframes"); continue; }
+        for (const [k, ks] of Object.entries(e.keys)) {
+          const ok = Array.isArray(ks) ? ks.filter((f) => f && Number.isFinite(f.t) && Number.isFinite(f.v)) : [];
+          if (!Array.isArray(ks) || ok.length !== ks.length) fix("effect keyframes");
+          if (ok.length) e.keys[k] = ok.sort((a, b) => a.t - b.t); else delete e.keys[k];
+        }
+        if (!Object.keys(e.keys).length) delete e.keys;
+      }
+    }
     if (c.transitionIn && !(num(c.transitionIn.duration, 0) > 0)) { c.transitionIn = null; fix("transitions"); }
     if (c.masks && !Array.isArray(c.masks)) { delete c.masks; fix("masks"); }
     if (c.freeze !== undefined && !Number.isFinite(c.freeze)) { delete c.freeze; fix("freeze frames"); }

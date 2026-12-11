@@ -1,4 +1,5 @@
 import { hasAudioFx } from "../engine/audiofx";
+import { allKeyLists } from "../engine/keys";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   MousePointer2, Scissors, Copy, Trash2, Magnet, Music2, Eye, EyeOff, Volume2, VolumeX, Lock, Unlock, ZoomIn, ZoomOut, Maximize2,
@@ -340,7 +341,7 @@ const ClipView = memo(function ClipView({ c, zoom, media, sel, h, isBeatSrc, vie
 /** Keyframe times on a clip (position, scale, 3D, masks…) as small diamonds; click one to jump there. */
 function KeyDiamonds({ c, zoom }: { c: Clip; zoom: number }) {
   const ts = new Set<number>();
-  for (const ks of Object.values(c.keyframes || {})) for (const k of ks || []) ts.add(Math.round(k.t * 100) / 100);
+  for (const ks of allKeyLists(c)) for (const k of ks) ts.add(Math.round(k.t * 100) / 100);
   for (const m of c.masks || []) for (const ks of Object.values(m.keys || {})) for (const k of (ks as { t: number }[]) || []) ts.add(Math.round(k.t * 100) / 100);
   const list = [...ts].filter((t) => t >= -1e-3 && t <= c.duration + 1e-3);
   if (!list.length) return null;

@@ -66,7 +66,9 @@ export interface Adjust {
 export type CurvePoint = [number, number];
 export interface Curves { m?: CurvePoint[]; r?: CurvePoint[]; g?: CurvePoint[]; b?: CurvePoint[] }
 export interface LookRef { id: string; amount: number; }
-export interface EffectInst { uid: string; type: string; enabled: boolean; params: Record<string, number>; }
+export interface EffectInst { uid: string; type: string; enabled: boolean; params: Record<string, number>;
+  /** animated settings: keyframes per param key, times in seconds from the clip's start (see engine/keys.ts) */
+  keys?: Record<string, Keyframe[]>; }
 export interface TransitionInst { type: string; duration: number; params: Record<string, number>; }
 
 export interface TextStyle {

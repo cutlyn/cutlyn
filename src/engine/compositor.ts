@@ -1,4 +1,5 @@
 import { Program, FBO, createQuad, upload, setParams } from "./gl";
+import { sampleKf, fxParamsAt } from "./keys";
 import * as S from "./shaders";
 import type { Clip, Project, Adjust, Transform, EffectInst, MotionTrack } from "../types";
 import { clipEnd, trackOff } from "../state/store";
@@ -37,12 +38,7 @@ function coverScale(rx: number, ry: number, z: number, W: number, H: number) {
 export function propAt(c: Clip, key: keyof Transform, local: number): number {
   const kf = c.keyframes?.[key];
   if (!kf || !kf.length) return c.transform[key] ?? (key === "scale" || key === "opacity" ? 1 : 0);
-  if (local <= kf[0].t) return kf[0].v;
-  for (let i = 0; i < kf.length - 1; i++) {
-    const a = kf[i], b = kf[i + 1];
-    if (local <= b.t) { const x = (local - a.t) / Math.max(1e-6, b.t - a.t); const u = a.e ? keyEase(a.e)(x) : smooth(x); return a.v + (b.v - a.v) * u; }
-  }
-  return kf[kf.length - 1].v;
+  return sampleKf(kf, local);
 }
 
 // ---------------------------------------------------------------- effects
@@ -104,7 +100,7 @@ export function evalClip(c: Clip, T: number, W: number, H: number, B: Beats, ext
   if (c.shape) { fx.tx += (c.shape.x - 0.5) * W; fx.ty += (c.shape.y - 0.5) * H; }
   const px = W / 1080;
   for (const e of c.effects) {
-    if (!e.enabled) continue; const P = e.params;
+    if (!e.enabled) continue; const P = e.keys ? fxParamsAt(e, local) : e.params;
     switch (e.type) {
       case "shake": {
         const h = lastHit(c, e, T, B); if (!h) break;

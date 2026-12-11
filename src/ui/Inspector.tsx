@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { fxId, keysFor, tidyKeys, valueAt, setValue } from "../engine/keys";
 import {
   Film, Type, AudioLines, Image as ImageIcon, Trash2, Gauge, Shuffle, Palette, Sparkles, Volume2, Crop, Move, SlidersHorizontal, Diamond,
   Music2, Clapperboard, Plus, Power, X, AlignLeft, AlignCenter, AlignRight, Wand2, Keyboard, Settings2, Upload, Sun,
 } from "lucide-react";
 import { useStore, clipEnd } from "../state/store";
-import type { Clip, Project, Transform, Adjust, RampId } from "../types";
+import type { Clip, Project, Transform, Adjust, RampId, EffectInst } from "../types";
 import { Slider, Toggle, Seg, Section, Color } from "./controls";
 import { RAMPS, timelineBeats, fmtTime, srcTime } from "../engine/time";
 import { EFFECTS, effectDef } from "../presets/effects";
@@ -324,7 +325,9 @@ function MotionSection({ c, adv }: { c: Clip; adv: boolean }) {
 function EffectsSection({ c, adv }: { c: Clip; adv: boolean }) {
   const [adding, setAdding] = useState(false);
   return (
-    <Section title="Effects" icon={<Sparkles size={14} />} right={<button className="icon-btn sm" title="Add effect" onClick={() => setAdding(!adding)}><Plus size={14} /></button>}>
+    <Section title="Effects" icon={<Sparkles size={14} />} right={<>
+      {c.effects.some((e) => e.keys) && <button className="icon-btn sm" title="See the animated effect settings as curves" onClick={openGraph}><Spline size={14} /></button>}
+      <button className="icon-btn sm" title="Add effect" onClick={() => setAdding(!adding)}><Plus size={14} /></button></>}>
       {adding && (
         <div className="pills" style={{ marginBottom: 10 }}>
           {EFFECTS.map((e) => <button key={e.type} className="pill" onClick={() => { S().addEffect(c.id, e.type); setAdding(false); }}>{e.name}</button>)}
@@ -351,14 +354,32 @@ function EffectsSection({ c, adv }: { c: Clip; adv: boolean }) {
                 : p.toggle
                 ? <div className="row" key={p.key}><label>{p.label}</label><Toggle on={!!e.params[p.key]} onChange={(v) => S().updateEffect(c.id, e.uid, { params: { [p.key]: v ? 1 : 0 } })} /></div>
                 : (p.key === "beatEvery" && !e.params.everyBeat && e.type !== "beatPulse") ? null
-                : <Slider key={p.key} label={p.label} value={e.params[p.key] ?? p.def} min={p.min} max={p.max} step={p.step}
-                    onLive={(v) => liveClip(c.id, (x) => { const ee = x.effects.find((y) => y.uid === e.uid); if (ee) ee.params[p.key] = v; })} />)}
+                : <FxSlider key={p.key} c={c} e={e} p={p} />)}
             </div>
           </div>
         );
       })}
     </Section>
   );
+}
+
+/** An effect setting's slider, with a keyframe diamond so it can change over time (like Alight / After Effects). */
+function FxSlider({ c, e, p }: { c: Clip; e: EffectInst; p: { key: string; label: string; min: number; max: number; step: number; def: number } }) {
+  const playhead = useStore((s) => s.playhead); const fps = useStore((s) => s.project.fps);
+  const local = Math.max(0, Math.min(c.duration, playhead - c.start)); const inClip = playhead >= c.start && playhead <= clipEnd(c);
+  const id = fxId(e, p.key); const kf = e.keys?.[p.key];
+  const onKey = !!kf?.find((f) => Math.abs(f.t - local) < 0.5 / fps);
+  const toggle = () => commitClip(c.id, (x) => {
+    const list = keysFor(x, id); if (!list) return;
+    const i = list.findIndex((f) => Math.abs(f.t - local) < 0.5 / fps);
+    if (i >= 0) { const last = list[i].v; list.splice(i, 1); tidyKeys(x, id, last); }
+    else { list.push({ t: local, v: valueAt(x, id, local, p.def) }); list.sort((a, b) => a.t - b.t); }
+  });
+  return <Slider label={p.label} value={valueAt(c, id, local, p.def)} min={p.min} max={p.max} step={p.step}
+    onLive={(v) => liveClip(c.id, (x) => setValue(x, id, local, v, 0.5 / fps))}
+    extra={<button className={"kf" + (onKey ? " on" : "") + (kf?.length ? " has" : "")} disabled={!inClip}
+      title={inClip ? (kf?.length ? `${kf.length} keyframes. Add / remove one at the playhead` : "Animate this setting: add a keyframe at the playhead") : "Move the playhead over this clip to keyframe"}
+      onClick={toggle}><Diamond size={12} fill={onKey ? "currentColor" : "none"} /></button>} />;
 }
 
 type TFDef = { key: keyof Transform; label: string; min: number; max: number; step: number; fmt?: (v: number) => string; hint?: string };

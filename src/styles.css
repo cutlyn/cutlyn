@@ -739,3 +739,5 @@ body.win .home-drag { height: 51px; margin-bottom: -51px; }
 .cf-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ai-caret { display: inline-block; width: 7px; height: 14px; margin-left: 2px; vertical-align: -2px; background: var(--accent2); border-radius: 1px; animation: aiBlink 1s steps(2) infinite; }
 @keyframes aiBlink { to { opacity: 0; } }
+.graph-add { height: 24px; font-size: 12px; max-width: 210px; padding: 0 6px; }
+.kf.has:not(.on) { color: var(--accent2); }
