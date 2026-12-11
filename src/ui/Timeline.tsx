@@ -1,4 +1,6 @@
 import { hasAudioFx } from "../engine/audiofx";
+import { Group as GroupIcon } from "lucide-react";
+import { withGroupMembers } from "./clipTools";
 import { allKeyLists } from "../engine/keys";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -93,7 +95,7 @@ export function Timeline() {
     else if (!sel.includes(c.id)) { sel = [c.id]; st.select(sel); }
     if (track?.locked) return;
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
-    const ids = mode === "move" ? sel : [c.id];
+    const ids = mode === "move" ? withGroupMembers(st.project, sel) : [c.id];
     drag.current = { mode, id: c.id, x0: e.clientX, moved: false, orig: new Map(st.project.clips.filter((x) => ids.includes(x.id)).map((x) => [x.id, { start: x.start, duration: x.duration, in: x.in, trackId: x.trackId }])) };
   };
   const onClipMove = (e: React.PointerEvent) => {
@@ -318,6 +320,7 @@ const ClipView = memo(function ClipView({ c, zoom, media, sel, h, isBeatSrc, vie
   if (c.reversed) badges.push("REV");
   if (hasAudioFx(c)) badges.push(c.audioFx?.preset === "slowedReverb" ? "SLOWED" : "SOUND FX");
   if (c.look) badges.push("LOOK");
+  if (c.groupId) badges.push("IN GROUP");
   return (
     <div className={`clip ${c.kind}${sel ? " sel" : ""}`} style={{ left: x, width: w }}
       onPointerDown={(e) => { if (e.button !== 0) return; onDown(e, c, "move"); }} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
@@ -327,7 +330,7 @@ const ClipView = memo(function ClipView({ c, zoom, media, sel, h, isBeatSrc, vie
       {c.kind === "image" && media && <div className="strip" style={{ backgroundImage: `url("${mediaUrl(media.path)}")`, backgroundSize: `auto ${h}px`, backgroundRepeat: "repeat-x" }} />}
       {c.kind === "audio" && media && <Wave c={c} media={media} zoom={zoom} h={h} visL={visL} visR={visR} />}
       <div className="cl">
-        {c.kind === "text" ? <><Type size={11} />{c.text?.content.replace(/\n/g, " ")}</> : c.kind === "shape" ? <><Shapes size={11} />{c.label || "Shape"}</> : c.kind === "overlay" ? <><Sun size={11} />{c.label || "Overlay"}</> : c.kind === "adjust" ? <><Layers size={11} />{c.label || "Adjustment"}</> : c.kind === "camera" ? <><Video size={11} />{c.label || "Camera"}</> : <>{isBeatSrc && <span className="badge" style={{ color: "var(--beat)" }}>♪ BEATS</span>}{c.label || media?.name}</>}
+        {c.kind === "text" ? <><Type size={11} />{c.text?.content.replace(/\n/g, " ")}</> : c.kind === "shape" ? <><Shapes size={11} />{c.label || "Shape"}</> : c.kind === "overlay" ? <><Sun size={11} />{c.label || "Overlay"}</> : c.kind === "adjust" ? <><Layers size={11} />{c.label || "Adjustment"}</> : c.kind === "camera" ? <><Video size={11} />{c.label || "Camera"}</> : c.kind === "group" ? <><GroupIcon size={11} />{c.label || "Group"}</> : <>{isBeatSrc && <span className="badge" style={{ color: "var(--beat)" }}>♪ BEATS</span>}{c.label || media?.name}</>}
         {badges.map((b) => <span key={b} className="badge">{b}</span>)}
       </div>
       {c.effects.length > 0 && <div className="fx-dot"><span>✦ {c.effects.length}</span></div>}

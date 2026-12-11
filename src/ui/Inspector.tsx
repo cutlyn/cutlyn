@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { groupMembers, ungroup } from "./clipTools";
 import { fxId, keysFor, tidyKeys, valueAt, setValue } from "../engine/keys";
 import {
   Film, Type, AudioLines, Image as ImageIcon, Trash2, Gauge, Shuffle, Palette, Sparkles, Volume2, Crop, Move, SlidersHorizontal, Diamond,
@@ -22,7 +23,7 @@ import { transitionsOnCuts, cutAtBeats } from "../engine/beatsync";
 import { EASES, keyEase } from "../engine/motion";
 import { SHAPES, shapePoints } from "../engine/shapes";
 import { MaskSection } from "./Masks";
-import { RotateCcw, Shapes, SquareDashed, UserRound, UserSearch, Crosshair, Spline, Layers, Video, Box } from "lucide-react";
+import { Group as GroupIcon, Ungroup as UngroupIcon, RotateCcw, Shapes, SquareDashed, UserRound, UserSearch, Crosshair, Spline, Layers, Video, Box } from "lucide-react";
 import { CAMERA_MOVES, findCameraMove, cameraKeyframes } from "../presets/camera";
 import { SmoothSlowMo } from "./SlowMo";
 import { CurveEditor, CurvePresets, SpeedTools, toCustom, isPresetCurve } from "./Speed";
@@ -62,8 +63,8 @@ export function Inspector() {
   const sel = useStore((s) => s.selection);
   const clip = useStore((s) => s.project.clips.find((c) => c.id === s.selection[0]));
   const advanced = useStore((s) => s.advanced);
-  const Icon = !clip ? Settings2 : clip.kind === "camera" ? Video : clip.kind === "video" ? Film : clip.kind === "text" ? Type : clip.kind === "shape" ? Shapes : clip.kind === "overlay" ? Sun : clip.kind === "adjust" ? Layers : clip.kind === "audio" ? AudioLines : ImageIcon;
-  const title = !clip ? "Project" : clip.kind === "camera" ? clip.label || "Camera" : clip.kind === "text" ? "Text" : clip.kind === "shape" ? clip.label || "Shape" : clip.kind === "overlay" ? clip.label || "Overlay" : clip.kind === "adjust" ? clip.label || "Adjustment layer" : clip.label || "Clip";
+  const Icon = !clip ? Settings2 : clip.kind === "camera" ? Video : clip.kind === "video" ? Film : clip.kind === "text" ? Type : clip.kind === "shape" ? Shapes : clip.kind === "overlay" ? Sun : clip.kind === "adjust" ? Layers : clip.kind === "group" ? GroupIcon : clip.kind === "audio" ? AudioLines : ImageIcon;
+  const title = !clip ? "Project" : clip.kind === "camera" ? clip.label || "Camera" : clip.kind === "text" ? "Text" : clip.kind === "shape" ? clip.label || "Shape" : clip.kind === "overlay" ? clip.label || "Overlay" : clip.kind === "adjust" ? clip.label || "Adjustment layer" : clip.kind === "group" ? clip.label || "Group" : clip.label || "Clip";
   return (
     <div className="panel right">
       <div className="panel-head">
@@ -78,6 +79,7 @@ export function Inspector() {
         {clip && clip.kind === "overlay" && clip.overlay && <OverlayInspector c={clip} adv={advanced} />}
         {clip && clip.kind === "adjust" && <AdjustLayerInspector c={clip} adv={advanced} />}
         {clip && clip.kind === "camera" && <CameraInspector c={clip} />}
+        {clip && clip.kind === "group" && <GroupInspector c={clip} adv={advanced} />}
         {clip && clip.kind === "audio" && <AudioInspector c={clip} adv={advanced} />}
         {clip && (
           <div className="section"><button className="btn block danger" onClick={() => S().deleteSelection()}><Trash2 size={14} />Delete {sel.length > 1 ? `${sel.length} clips` : "clip"}</button></div>
@@ -133,6 +135,36 @@ function AdjustLayerInspector({ c, adv }: { c: Clip; adv: boolean }) {
       <MotionSection c={c} adv={adv} />
       <MaskSection c={c} adv={adv} />
       {adv && <TransformSection c={c} />}
+      {adv && <TransitionSection c={c} adv={adv} />}
+    </>
+  );
+}
+
+/** A group: its layers drawn together as one picture that moves, animates and takes effects as one. */
+function GroupInspector({ c, adv }: { c: Clip; adv: boolean }) {
+  const clips = useStore((s) => s.project.clips);
+  const members = useMemo(() => groupMembers({ clips }, c.id), [clips, c.id]);
+  const kinds = members.reduce<Record<string, number>>((o, m) => { const k = m.kind === "text" ? "text" : m.kind === "shape" ? "shape" : m.kind === "adjust" ? "adjustment" : m.kind === "overlay" ? "overlay" : "clip"; o[k] = (o[k] || 0) + 1; return o; }, {});
+  const what = Object.entries(kinds).map(([k, n]) => `${n} ${k}${n === 1 ? "" : "s"}`).join(", ") || "nothing yet";
+  return (
+    <>
+      <Section title="Group" icon={<GroupIcon size={14} />}>
+        <div className="row"><label>Name</label><input className="input" value={c.label || ""} placeholder="Group" onKeyDown={(e) => e.stopPropagation()}
+          onChange={(e) => liveClip(c.id, (x) => { x.label = e.target.value; })} onBlur={() => S().endGesture?.()} /></div>
+        <p className="hint" style={{ marginTop: 0 }}>Inside: {what}. They're drawn together, then moved, animated and given effects as one layer, like a precomp in After Effects. Edit them on their own tracks; moving the group moves them too.</p>
+        <div className="flex">
+          <button className="btn sm" disabled={!members.length} onClick={() => S().select(members.map((m) => m.id))}>Select layers inside</button>
+          <button className="btn sm ghost" title="⇧⌘G" onClick={() => ungroup(c.id)}><UngroupIcon size={13} />Ungroup</button>
+        </div>
+        <Slider label="Opacity" value={c.transform.opacity} min={0} max={1} step={0.01} fmt={(v) => `${Math.round(v * 100)}%`} onLive={(v) => liveClip(c.id, (x) => { x.transform.opacity = v; })} />
+        <div className="row"><label>Blend</label><select className="select" value={c.blend} onChange={(e) => commitClip(c.id, (x) => { x.blend = e.target.value as Clip["blend"]; })}>
+          {(["normal", "screen", "add", "multiply"] as const).map((b) => <option key={b} value={b}>{b[0].toUpperCase() + b.slice(1)}</option>)}</select></div>
+      </Section>
+      <TransformSection c={c} />
+      <EffectsSection c={c} adv={adv} />
+      <MotionSection c={c} adv={adv} />
+      <LookSection c={c} adv={adv} />
+      <MaskSection c={c} adv={adv} />
       {adv && <TransitionSection c={c} adv={adv} />}
     </>
   );

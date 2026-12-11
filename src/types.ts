@@ -199,7 +199,7 @@ export interface Transform {
 }
 
 export interface Clip {
-  id: string; trackId: string; kind: "video" | "image" | "audio" | "text" | "shape" | "overlay" | "adjust" | "camera";
+  id: string; trackId: string; kind: "video" | "image" | "audio" | "text" | "shape" | "overlay" | "adjust" | "camera" | "group";
   mediaId?: string; start: number; duration: number; in: number;
   speed: number; ramp: RampId; volume: number; muted: boolean; fadeIn: number; fadeOut: number;
   fit: "fill" | "fit"; focusX: number; focusY: number; transform: Transform; keyframes: Partial<Record<keyof Transform, Keyframe[]>>;
@@ -235,6 +235,8 @@ export interface Clip {
   threeD?: boolean;
   /** parented: this clip's transform is relative to that clip's (it moves, turns and scales with it) */
   parent?: string;
+  /** in a group: drawn into that group clip's picture instead of straight into the frame (see compositor render) */
+  groupId?: string;
   /** motion blur amount: 0 off, 1 = film (180° shutter), up to 3; unset = the project's */
   mblur?: number;
 }

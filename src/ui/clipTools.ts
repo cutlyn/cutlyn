@@ -1,6 +1,6 @@
 // Clip-level helpers shared by the right-click menu, keyboard shortcuts and the AI assistant.
 import { create } from "zustand";
-import { useStore, uid, clipEnd, makeTrack } from "../state/store";
+import { useStore, uid, clipEnd, makeTrack, baseClip } from "../state/store";
 import type { Clip, EffectInst, LookRef, MotionInst, TransitionInst, Adjust, Blend, Keyframe, Transform, TextData, ShapeData, MaskData } from "../types";
 
 const st = () => useStore.getState();
@@ -130,4 +130,56 @@ export function closeGaps(trackIds?: string[]) {
     }
   });
   st().notify(moved ? `Closed ${moved} gap${moved === 1 ? "" : "s"}` : "No gaps to close", moved ? "ok" : "info");
+}
+
+// ---------------------------------------------------------------- groups (like After Effects precomps / Alight groups)
+const GROUPABLE = new Set<Clip["kind"]>(["video", "image", "text", "shape", "overlay", "adjust"]);
+/** Can these clips be put into a group (some picture layers that aren't already in one)? */
+export function canGroup(ids: string[]) {
+  const p = useStore.getState().project;
+  return p.clips.filter((c) => ids.includes(c.id) && GROUPABLE.has(c.kind) && !c.groupId).length >= 1;
+}
+/**
+ * Put clips into a new group: a "Group" clip on its own track just above the highest of them, covering their time.
+ * They keep their place on the timeline (still editable), but are drawn together into the group's picture, which can
+ * then be moved, keyframed and given effects, masks and motion blur as one layer. Returns the group clip's id.
+ */
+export function groupClips(ids: string[], name = "Group"): string | null {
+  const st = useStore.getState(); const p = st.project;
+  const members = p.clips.filter((c) => ids.includes(c.id) && GROUPABLE.has(c.kind) && !c.groupId);
+  if (!members.length) return null;
+  const idx = (tid: string) => p.tracks.findIndex((t) => t.id === tid);
+  const onText = members.some((c) => p.tracks[idx(c.trackId)]?.kind === "text");
+  const kind = onText ? "text" : "video";
+  // tracks[0] draws on top: the group's track goes just above the highest member track of its kind
+  const top = Math.min(...members.filter((c) => p.tracks[idx(c.trackId)]?.kind === kind).map((c) => idx(c.trackId)));
+  const start = Math.min(...members.map((c) => c.start)), end = Math.max(...members.map(clipEnd));
+  const track = makeTrack(kind, name);
+  const g = baseClip({ trackId: track.id, kind: "group", start, duration: end - start, label: name });
+  st.commit((P) => {
+    P.tracks.splice(Math.max(0, top), 0, track);
+    P.clips.push(g);
+    for (const c of P.clips) if (members.some((m) => m.id === c.id)) c.groupId = g.id;
+  });
+  st.select([g.id]);
+  return g.id;
+}
+/** Take a group apart: its layers draw on their own again; the group clip (and its track, if left empty) goes. */
+export function ungroup(groupId: string) {
+  const st = useStore.getState(); const g = st.project.clips.find((c) => c.id === groupId && c.kind === "group"); if (!g) return;
+  const members = st.project.clips.filter((c) => c.groupId === groupId).map((c) => c.id);
+  st.commit((P) => {
+    for (const c of P.clips) if (c.groupId === groupId) delete c.groupId;
+    P.clips = P.clips.filter((c) => c.id !== groupId);
+    if (!P.clips.some((c) => c.trackId === g.trackId)) P.tracks = P.tracks.filter((t) => t.id !== g.trackId);
+  });
+  st.select(members);
+}
+/** The layers inside a group. */
+export const groupMembers = (p: { clips: Clip[] }, groupId: string) => p.clips.filter((c) => c.groupId === groupId);
+/** `ids` plus the layers inside any groups among them (so moving a group in time moves what's in it). */
+export function withGroupMembers(p: { clips: Clip[] }, ids: string[]) {
+  const out = new Set(ids);
+  for (const c of p.clips) if (c.groupId && ids.includes(c.groupId)) out.add(c.id);
+  return [...out];
 }

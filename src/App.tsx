@@ -1,4 +1,5 @@
 import { IS_WIN } from "./platform";
+import { groupClips, ungroup, canGroup } from "./ui/clipTools";
 import { Menu } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Undo2, Redo2, Download, Wand2, Save, CheckCircle2, AlertCircle, Info, ChevronLeft, Loader2, Check, History, Sparkles } from "lucide-react";
@@ -134,6 +135,12 @@ export function App() {
       else if (k === "s" && !meta) st.splitAt(st.playhead);
       else if ((k === "backspace" || k === "delete") && !meta) { e.preventDefault(); st.deleteSelection(e.shiftKey); }
       else if (k === "d" && meta) { e.preventDefault(); st.duplicateSelection(); }
+      else if (k === "g" && meta && !e.altKey) {
+        e.preventDefault();
+        const g = st.selection.map((id) => st.project.clips.find((c) => c.id === id)).find((c) => c?.kind === "group");
+        if (e.shiftKey) { if (g) ungroup(g.id); }
+        else if (canGroup(st.selection)) groupClips(st.selection);
+      }
       else if (k === "a" && meta) { e.preventDefault(); st.select(st.project.clips.map((c) => c.id)); }
       else if (k === "e" && meta) { e.preventDefault(); openExport(); }
       else if (k === "c" && !meta) st.set({ tool: "razor" });

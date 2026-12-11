@@ -79,9 +79,11 @@ interface State {
 const clone = <T,>(x: T): T => structuredClone(x);
 /** After any edit: links to clips that were removed (parent, beat source) are dropped, so nothing points at a missing clip. */
 function tidyLinks(p: Project) {
-  if (!p.clips.some((c) => c.parent) && !p.beatSourceClipId) return;
+  if (!p.clips.some((c) => c.parent || c.groupId) && !p.beatSourceClipId) return;
   const ids = new Set(p.clips.map((c) => c.id));
   for (const c of p.clips) if (c.parent && !ids.has(c.parent)) delete c.parent;
+  // a deleted group lets its layers go back to drawing on their own
+  for (const c of p.clips) if (c.groupId && !p.clips.some((g) => g.id === c.groupId && g.kind === "group")) delete c.groupId;
   if (p.beatSourceClipId && !ids.has(p.beatSourceClipId)) p.beatSourceClipId = null;
 }
 
@@ -139,7 +141,7 @@ export const useStore = create<State>((set, get) => ({
     st.commit((p) => {
       for (const id of targets) {
         const c = p.clips.find((x) => x.id === id);
-        if (!c || t <= c.start + 1 / 60 || t >= clipEnd(c) - 1 / 60) continue;
+        if (!c || c.kind === "group" || t <= c.start + 1 / 60 || t >= clipEnd(c) - 1 / 60) continue;
         const local = t - c.start;
         const tm = splitTiming(c, local); // speed curves carry on across the cut
         const right: Clip = { ...clone(c), id: uid("c_"), start: t, duration: c.duration - local, in: c.in + local * c.speed, transitionIn: null, ...tm.right };

@@ -741,3 +741,5 @@ body.win .home-drag { height: 51px; margin-bottom: -51px; }
 @keyframes aiBlink { to { opacity: 0; } }
 .graph-add { height: 24px; font-size: 12px; max-width: 210px; padding: 0 6px; }
 .kf.has:not(.on) { color: var(--accent2); }
+.clip.group { background: linear-gradient(180deg, #3a2f63, #2a2148); border-color: #8f7cf0; }
+.clip.group::after { content: ""; position: absolute; inset: 2px; border: 1px dashed rgba(200, 190, 255, .35); border-radius: 4px; pointer-events: none; }

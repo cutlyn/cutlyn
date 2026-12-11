@@ -537,6 +537,9 @@ export class Compositor {
       }
     } else if (c.kind === "camera") {
       this.clear(dst); return false; // a camera draws nothing itself: it changes how the 3D layers are seen
+    } else if (c.kind === "group") {
+      const fb = this.groups.get(c.id); if (!fb) { this.clear(dst); return false; }
+      key = "__grp"; this.tex.set(key, fb.tex); this.lastSize.set(key, [W, H]);
     } else if (c.kind === "adjust") {
       // an adjustment layer works on everything drawn below it so far
       key = "__adj"; this.tex.set(key, this.f.acc.tex); this.lastSize.set(key, [W, H]);
@@ -606,6 +609,14 @@ export class Compositor {
     return true;
   }
   private lastSize = new Map<string, [number, number]>();
+  /** one picture per group playing now (see render) */
+  private groups = new Map<string, FBO>();
+  private groupFbo(id: string) {
+    let fb = this.groups.get(id);
+    if (!fb) { fb = new FBO(this.gl, Math.max(2, this.W), Math.max(2, this.H)); this.groups.set(id, fb); }
+    else if (fb.w !== this.W || fb.h !== this.H) fb.resize(this.W, this.H);
+    return fb;
+  }
 
   private composite(src: FBO, opacity: number, blend: string) {
     const gl = this.gl; this.f.acc.bind(); gl.enable(gl.BLEND);
@@ -672,8 +683,13 @@ export class Compositor {
       return mo;
     };
 
+    // groups (like After Effects precomps): the layers in a group playing now are drawn into the group's own picture first;
+    // the group clip then uses that picture as its source, so it moves, takes effects, masks and blends as one layer
+    const activeGroups = new Set(p.clips.filter((c) => c.kind === "group" && T >= c.start && T < clipEnd(c)).map((c) => c.id));
+    let inGroup: string | null = null;
     const drawTrack = (trackId: string) => {
-      const clips = p.clips.filter((c) => c.trackId === trackId);
+      const clips = p.clips.filter((c) => c.trackId === trackId && (inGroup ? c.groupId === inGroup : !(c.groupId && activeGroups.has(c.groupId))));
+      if (!clips.length) return;
       const st = Compositor.trackState(clips, T);
       if (st.b) {
         const mt = prepMatte(st.b.matte ? st.b : st.a);
@@ -706,6 +722,13 @@ export class Compositor {
         if (this.renderClip(p, st.cur, T, src, this.f.lay, B)) this.composite(withMatte(this.f.lay, mt), this.clipOpacity(st.cur, T) * this.lastAlpha, st.cur.blend);
       }
     };
+
+    for (const gid of activeGroups) {
+      const fb = this.groupFbo(gid); const main = this.f.acc; this.clear(fb); this.f.acc = fb; inGroup = gid;
+      try { for (const t of [...order("video"), ...order("text"), ...order("video", true)]) drawTrack(t.id); }
+      finally { inGroup = null; this.f.acc = main; }
+    }
+    for (const id of [...this.groups.keys()]) if (!activeGroups.has(id) && this.groups.size > 4) { this.groups.get(id)!.dispose(); this.groups.delete(id); }
 
     for (const t of order("video")) drawTrack(t.id);
 

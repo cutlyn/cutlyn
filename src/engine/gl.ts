@@ -46,6 +46,7 @@ export class FBO {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tex, 0);
   }
   bind() { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.viewport(0, 0, this.w, this.h); }
+  dispose() { this.gl.deleteFramebuffer(this.fb); this.gl.deleteTexture(this.tex); }
 }
 
 export function setParams(gl: WebGL2RenderingContext) {

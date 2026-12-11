@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { create } from "zustand";
-import { ChevronRight, Scissors, Copy, Trash2, Paintbrush, ClipboardPaste, Eraser, Gauge, Unlink, Volume2, VolumeX, Music2, Tag, Image as ImageIcon, AlignHorizontalJustifyStart, Sparkles, Wand2, AudioLines, UserRound, Crosshair } from "lucide-react";
+import { Group as GroupIcon, Ungroup as UngroupIcon, ChevronRight, Scissors, Copy, Trash2, Paintbrush, ClipboardPaste, Eraser, Gauge, Unlink, Volume2, VolumeX, Music2, Tag, Image as ImageIcon, AlignHorizontalJustifyStart, Sparkles, Wand2, AudioLines, UserRound, Crosshair } from "lucide-react";
 import { useStore, clipEnd } from "../state/store";
-import { copyEffects, pasteEffects, clearEffects, setSpeed, detachAudio, toggleMute, setColorLabel, closeGaps, useStyleClipboard, LABEL_COLORS } from "./clipTools";
+import { copyEffects, pasteEffects, clearEffects, setSpeed, detachAudio, toggleMute, setColorLabel, closeGaps, useStyleClipboard, LABEL_COLORS, canGroup, groupClips, ungroup } from "./clipTools";
 import { setBeatSource } from "./actions";
 import { cutAtBeats } from "../engine/beatsync";
 import { exportStill } from "../engine/exporter";
@@ -85,6 +85,9 @@ export function openClipMenu(e: React.MouseEvent, clipId: string) {
   const items: MenuItem[] = [
     { label: "Split at playhead", icon: <Scissors size={14} />, hint: "S", disabled: !canSplit, onClick: () => st.splitAt(ph, sel) },
     { label: "Duplicate" + n, icon: <Copy size={14} />, hint: "⌘D", onClick: () => st.duplicateSelection() },
+    c.kind === "group"
+      ? { label: "Ungroup", icon: <UngroupIcon size={14} />, hint: "⇧⌘G", onClick: () => ungroup(c.id) }
+      : { label: "Group" + n, icon: <GroupIcon size={14} />, hint: "⌘G", disabled: !canGroup(sel), onClick: () => groupClips(sel) },
     { separator: true },
     { label: "Copy effects", icon: <Paintbrush size={14} />, hint: "⌥⌘C", disabled: many, onClick: () => copyEffects(c.id) },
     { label: copy ? `Paste effects from ${copy.label}` + n : "Paste effects", icon: <ClipboardPaste size={14} />, hint: "⌥⌘V", disabled: !copy || (sel.length === 1 && copy.from === c.id), onClick: () => pasteEffects(sel) },
