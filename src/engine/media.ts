@@ -48,6 +48,9 @@ declare global {
       onCaptionsProgress(fn: (d: { jobId: string; p: number; phase?: string }) => void): () => void;
       slowmo(a: { jobId: string; file: string; start: number; duration: number; fps: number; mode: "flow" | "blend" }): Promise<{ file: string; cached?: boolean }>;
       slowmoCancel(jobId: string): Promise<boolean>;
+      stabilize(a: { jobId: string; file: string; start: number; duration: number; strength: "light" | "medium" | "strong" | "tripod" }): Promise<{ file: string; cached?: boolean }>;
+      stabilizeCancel(jobId: string): Promise<boolean>;
+      onStabilizeProgress(fn: (d: { jobId: string; p: number }) => void): () => void;
       reverse(a: { jobId: string; file: string; start: number; duration: number; hasAudio?: boolean }): Promise<{ file: string; cached?: boolean }>;
       reverseCancel(jobId: string): Promise<boolean>;
       onReverseProgress(fn: (d: { jobId: string; p: number }) => void): () => void;

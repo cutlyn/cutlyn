@@ -517,6 +517,7 @@ function registerIpc() {
   require("./separate.cjs").registerSeparateIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
   require("./captions.cjs").registerCaptionIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG });
   require("./slowmo.cjs").registerSlowmoIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
+  require("./stabilize.cjs").registerStabilizeIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
   require("./reverse.cjs").registerReverseIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
   require("./sfx.cjs").registerSfxIpc({ ipcMain, app });
   require("./luts.cjs").registerLutIpc({ ipcMain, app, dialog, getWin: () => win });

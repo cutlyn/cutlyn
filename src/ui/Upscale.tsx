@@ -1,5 +1,6 @@
 // AI upscaling: swap a blurry, low-resolution clip for a sharper copy made by an AI model on this computer
 // (see electron/upscaler.cjs). Only the part of the file the clip plays is upscaled; "Off" goes back to the original.
+import { removeStabilize } from "./Stabilize";
 import { useEffect } from "react";
 import { create } from "zustand";
 import { Sparkles, X, Undo2, ScanSearch } from "lucide-react";
@@ -73,6 +74,7 @@ export async function upscaleClip(clipId: string): Promise<string> {
 
 /** Go back to the clip's original (blurrier) video. */
 export function removeUpscale(clipId: string) {
+  if (st().project.clips.find((y) => y.id === clipId)?.stable) removeStabilize(clipId);
   st().commit((p) => {
     const x = p.clips.find((y) => y.id === clipId); if (!x?.sharp) return;
     const sh = x.sharp;

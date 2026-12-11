@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { StabilizeSection } from "./Stabilize";
 import { groupMembers, ungroup } from "./clipTools";
 import { fxId, keysFor, tidyKeys, valueAt, setValue } from "../engine/keys";
 import {
@@ -198,6 +199,7 @@ function VisualInspector({ c, adv }: { c: Clip; adv: boolean }) {
       <MaskSection c={c} adv={adv} />
       <TrackSection c={c} />
       {c.kind === "video" && <UpscaleSection c={c} />}
+      {c.kind === "video" && <StabilizeSection c={c} />}
       {c.kind === "video" && <CutoutSection c={c} />}
       {c.kind === "video" && media?.hasAudio && (
         <Section title="Clip audio" icon={<Volume2 size={14} />} defaultOpen={adv}>

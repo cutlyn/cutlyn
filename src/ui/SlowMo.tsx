@@ -1,4 +1,5 @@
 // Smooth slow-mo: swap a slowed-down clip for a version with made-up in-between frames (see electron/slowmo.cjs).
+import { removeStabilize } from "./Stabilize";
 import { useEffect } from "react";
 import { create } from "zustand";
 import { Sparkles, X, Undo2 } from "lucide-react";
@@ -69,6 +70,7 @@ export async function smoothSlowMo(clipId: string, mode: "flow" | "blend" = "flo
 
 /** Go back to the clip's original frames. */
 export function removeSmoothing(clipId: string) {
+  if (st().project.clips.find((y) => y.id === clipId)?.stable) removeStabilize(clipId);
   st().commit((p) => {
     const x = p.clips.find((y) => y.id === clipId); if (!x?.smooth) return;
     const sm = x.smooth;

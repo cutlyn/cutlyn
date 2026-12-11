@@ -24,7 +24,7 @@ const S = () => useStore.getState();
 const C = () => useCharacters.getState();
 
 /** Original videos worth scanning (not copies Cutlyn made from them). */
-const scannable = (m: Media) => m.kind === "video" && m.status === "ready" && m.width > 0 && m.duration > 0 && !m.smoothOf && !m.reverseOf && !m.cutoutOf && !m.sharpOf && !m.separated;
+const scannable = (m: Media) => m.kind === "video" && m.status === "ready" && m.width > 0 && m.duration > 0 && !m.smoothOf && !m.steadyOf && !m.reverseOf && !m.cutoutOf && !m.sharpOf && !m.separated;
 /** One look every half second (every second for long files). */
 const stepFor = (m: Media) => (m.duration > 600 ? 1 : 0.5);
 

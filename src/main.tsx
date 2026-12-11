@@ -39,6 +39,7 @@ import * as effects from "./presets/effects";
 import { TEXT_PRESETS as textPresets } from "./presets/text";
 import * as assistant from "./ai/assistant";
 import * as keys from "./engine/keys";
+import * as stabilize from "./ui/Stabilize";
 import * as versions from "./ui/Versions";
 import * as separate from "./ui/Separate";
 import * as cutout from "./ui/Cutout";
@@ -47,7 +48,7 @@ import * as tracking from "./ui/Tracking";
 import { renderStill, exportStill } from "./engine/exporter";
 import * as slowmo from "./ui/SlowMo";
 import * as captions from "./ui/Captions";
-Object.assign((window as any).__cw, { keys, effects, textPresets, recreate, recreateEngine, search, slowmo, captions, clipTools, aiTools, assistant, versions, separate, cutout, linkImport, tracking, renderStill, exportStill });
+Object.assign((window as any).__cw, { keys, stabilize, effects, textPresets, recreate, recreateEngine, search, slowmo, captions, clipTools, aiTools, assistant, versions, separate, cutout, linkImport, tracking, renderStill, exportStill });
 
 // anything that goes wrong outside a panel still ends up in the error log (at most 20 a minute)
 import { logError } from "./ui/ErrorBoundary";

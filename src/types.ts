@@ -25,6 +25,8 @@ export interface Media {
   cutoutOf?: string;
   /** a sharper (AI upscaled) copy of part of this media id */
   sharpOf?: string;
+  /** a stabilised copy of part of this media id */
+  steadyOf?: string;
 }
 
 /** Sound effects on a clip. */
@@ -216,6 +218,8 @@ export interface Clip {
    * `in` was the clip's in-point on the original and `at` its in-point on the smooth version when it was made.
    */
   smooth?: { mediaId: string; in: number; at: number; mode: "flow" | "blend"; fps: number };
+  /** stabilised: plays a steadied copy; `mediaId`/`in` are what it played before, `at` the in-point the copy started with */
+  stable?: { mediaId: string; in: number; at: number; strength: "light" | "medium" | "strong" | "tripod" };
   /** AI upscaled: the media and in-point it had before (`at` is the in-point the sharp copy started with) */
   sharp?: { mediaId: string; in: number; at: number; from: [number, number]; to: [number, number] };
   /** moves with another clip's tracked point */

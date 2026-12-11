@@ -27,7 +27,7 @@ export function finishPrompt(r: Result, refId: string, refName: string) {
 export function RecreateDialog() {
   const { open, refId: want } = useRecreate();
   const media = useStore((s) => s.project.media);
-  const vids = media.filter((m) => m.kind === "video" && !m.smoothOf && !m.reverseOf && !/\.cutout\.webm$/.test(m.path));
+  const vids = media.filter((m) => m.kind === "video" && !m.smoothOf && !m.steadyOf && !m.reverseOf && !/\.cutout\.webm$/.test(m.path));
   const songs = media.filter((m) => m.kind === "audio" && !m.separated);
   const [refId, setRefId] = useState<string | undefined>(undefined);
   const ref = vids.find((m) => m.id === (refId ?? want)) || vids[0];
