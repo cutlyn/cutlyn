@@ -27,13 +27,19 @@ let hw = null;
 /** The fastest working H.264/HEVC hardware encoder: tried once with a tiny test encode, then remembered. */
 function hwEncoder() {
   if (hw) return hw;
-  if (IS_MAC) return (hw = { kind: "videotoolbox", h264: "h264_videotoolbox", hevc: "hevc_videotoolbox" });
-  const tryEnc = (enc) => {
+  const tryEnc = (enc, extra = []) => {
     try {
-      const r = spawnSync(FFMPEG, ["-hide_banner", "-v", "error", "-f", "lavfi", "-i", "color=black:s=320x240:d=0.2", "-c:v", enc, "-f", "null", "-"], { timeout: 15000, windowsHide: true });
+      const r = spawnSync(FFMPEG, ["-hide_banner", "-v", "error", "-f", "lavfi", "-i", "color=black:s=320x240:d=0.2", "-c:v", enc, ...extra, "-f", "null", "-"], { timeout: 15000, windowsHide: true });
       return r.status === 0;
     } catch { return false; }
   };
+  // Apple silicon's video chip takes a quality setting (-q:v); Intel Macs' (and Intel apps under Rosetta) don't, so there
+  // the chip is only used if a tiny test encode with it works, otherwise x264 does the work
+  if (IS_MAC && process.arch !== "x64") return (hw = { kind: "videotoolbox", h264: "h264_videotoolbox", hevc: "hevc_videotoolbox" });
+  if (IS_MAC) {
+    const q = ["-allow_sw", "1", "-q:v", "60"];
+    return (hw = tryEnc("h264_videotoolbox", q) ? { kind: "videotoolbox", h264: "h264_videotoolbox", hevc: tryEnc("hevc_videotoolbox", q) ? "hevc_videotoolbox" : null } : { kind: "none", h264: null, hevc: null });
+  }
   for (const [kind, h264, hevc] of [["nvenc", "h264_nvenc", "hevc_nvenc"], ["qsv", "h264_qsv", "hevc_qsv"], ["amf", "h264_amf", "hevc_amf"]]) {
     if (tryEnc(h264)) return (hw = { kind, h264, hevc: tryEnc(hevc) ? hevc : null });
   }

@@ -1,7 +1,7 @@
 {
   "name": "cutlyn",
   "productName": "Cutlyn",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Free desktop video editor for beat-synced fan edits",
   "main": "electron/main.cjs",
   "private": true,
