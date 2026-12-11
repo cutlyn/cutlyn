@@ -40,6 +40,7 @@ async function unzipTo(zip, pick, dest) {
   }
 }
 
+const CLIP = "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523";
 const MODELS = [
   { file: "models/Kim_Vocal_2.onnx", url: "https://github.com/TRvlvr/model_repo/releases/download/all_public_uvr_models/Kim_Vocal_2.onnx",
     hash: "ce74ef3b6a6024ce44211a07be9cf8bc6d87728cc852a68ab34eb8e58cde9c8b" },
@@ -50,6 +51,10 @@ const MODELS = [
     hash: "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4" },
   { file: "models/face_recognition_sface_2021dec.onnx", url: "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx",
     hash: "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79" },
+  // shot search: OpenAI CLIP ViT-B/32 (MIT), the 8-bit ONNX export by Xenova, pinned to one revision
+  { file: "models/clip-vision-q8.onnx", url: `${CLIP}/onnx/vision_model_quantized.onnx`, hash: "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299" },
+  { file: "models/clip-text-q8.onnx", url: `${CLIP}/onnx/text_model_quantized.onnx`, hash: "73baab855d406190da9faa498cfedf65f15cf309f4cc7385b7b032e6d08e5c3a" },
+  { file: "models/clip-tokenizer.json", url: `${CLIP}/tokenizer.json`, hash: "f7f3b7af117d467b58374797691a6438d3e6b9e9cef800dfd5dced7f697a90cd" },
 ];
 
 // AI upscaling: the official Real-ESRGAN weights (BSD-3), turned into ONNX here (no Python needed)

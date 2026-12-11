@@ -743,3 +743,13 @@ body.win .home-drag { height: 51px; margin-bottom: -51px; }
 .kf.has:not(.on) { color: var(--accent2); }
 .clip.group { background: linear-gradient(180deg, #3a2f63, #2a2148); border-color: #8f7cf0; }
 .clip.group::after { content: ""; position: absolute; inset: 2px; border: 1px dashed rgba(200, 190, 255, .35); border-radius: 4px; pointer-events: none; }
+/* find a shot */
+.sf-ideas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-height: 46vh; overflow: auto; padding-right: 4px; }
+.sf-hit { display: flex; flex-direction: column; gap: 5px; padding: 6px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid transparent; min-width: 0; }
+.sf-hit.on { border-color: var(--accent); }
+.sf-pic { position: relative; padding: 0; border: 0; border-radius: 7px; overflow: hidden; cursor: pointer; background: #000; aspect-ratio: 16 / 9; }
+.sf-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sf-play { position: absolute; right: 6px; bottom: 6px; color: #fff; opacity: 0; transition: opacity .15s; filter: drop-shadow(0 1px 2px #000); }
+.sf-pic:hover .sf-play { opacity: 1; }
+.sf-best { position: absolute; left: 6px; top: 6px; font-size: 10px; padding: 2px 6px; border-radius: 6px; background: var(--accent); color: #fff; }

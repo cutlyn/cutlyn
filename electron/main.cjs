@@ -518,6 +518,7 @@ function registerIpc() {
   require("./captions.cjs").registerCaptionIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG });
   require("./slowmo.cjs").registerSlowmoIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
   require("./stabilize.cjs").registerStabilizeIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
+  require("./shots.cjs").registerShotsIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
   require("./reverse.cjs").registerReverseIpc({ ipcMain, app, getWin: () => win, ffmpeg: FFMPEG, cacheDir });
   require("./sfx.cjs").registerSfxIpc({ ipcMain, app });
   require("./luts.cjs").registerLutIpc({ ipcMain, app, dialog, getWin: () => win });
@@ -569,6 +570,7 @@ function buildMenu() {
       { label: "Auto Captions…", accelerator: "Alt+CmdOrCtrl+T", click: send("captions") },
       { label: "Recreate an Edit…", accelerator: "Alt+CmdOrCtrl+R", click: send("recreate") },
       { label: "Find a Character…", accelerator: "Alt+CmdOrCtrl+F", click: send("characters") },
+      { label: "Find a Shot…", accelerator: "Alt+CmdOrCtrl+D", click: send("shots") },
       { label: "Put Text Behind Subject", accelerator: "Alt+CmdOrCtrl+B", click: send("textBehind") },
       { type: "separator" },
       { label: "AI Assistant", accelerator: "CmdOrCtrl+K", click: send("assistant") },

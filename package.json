@@ -64,7 +64,8 @@
           "from": "models",
           "to": "models",
           "filter": [
-            "*.onnx"
+            "*.onnx",
+            "clip-tokenizer.json"
           ]
         },
         {
@@ -138,7 +139,8 @@
           "from": "models",
           "to": "models",
           "filter": [
-            "*.onnx"
+            "*.onnx",
+            "clip-tokenizer.json"
           ]
         },
         {

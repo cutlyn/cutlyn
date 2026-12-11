@@ -12,6 +12,7 @@ Cutlyn's installers include these programs and models, unchanged, each under its
 | Real-ESRGAN (realesr-general-x4v3, converted to ONNX by `scripts/convert-upscaler.cjs`) | AI upscale | BSD 3-Clause | https://github.com/xinntao/Real-ESRGAN |
 | YuNet (face_detection_yunet_2023mar) | character finder: finding faces | MIT | https://github.com/opencv/opencv_zoo |
 | SFace (face_recognition_sface_2021dec) | character finder: telling people apart | Apache 2.0 | https://github.com/opencv/opencv_zoo |
+| CLIP ViT-B/32 (OpenAI; 8-bit ONNX export by Xenova) | find a shot: matching words to frames | MIT | https://github.com/openai/CLIP · https://huggingface.co/Xenova/clip-vit-base-patch32 |
 | Kim_Vocal_2 (MDX-Net, from Ultimate Vocal Remover) | voice/music separation | see UVR model repo | https://github.com/TRvlvr/model_repo |
 | ONNX Runtime | runs the AI models | MIT | https://github.com/microsoft/onnxruntime |
 | Microsoft Visual C++ Redistributable (Windows) | runtime for the tools | Microsoft licence terms | https://aka.ms/vs/17/release/vc_redist.x64.exe |

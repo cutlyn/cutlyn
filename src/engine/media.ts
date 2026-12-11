@@ -50,6 +50,10 @@ declare global {
       slowmoCancel(jobId: string): Promise<boolean>;
       stabilize(a: { jobId: string; file: string; start: number; duration: number; strength: "light" | "medium" | "strong" | "tripod" }): Promise<{ file: string; cached?: boolean }>;
       stabilizeCancel(jobId: string): Promise<boolean>;
+      shotScan(a: { jobId: string; file: string; start: number; duration: number; step: number }): Promise<ShotScan>;
+      shotText(texts: string[]): Promise<number[][]>;
+      shotCancel(jobId: string): Promise<boolean>;
+      onShotProgress(fn: (d: { jobId: string; p: number }) => void): () => void;
       onStabilizeProgress(fn: (d: { jobId: string; p: number }) => void): () => void;
       reverse(a: { jobId: string; file: string; start: number; duration: number; hasAudio?: boolean }): Promise<{ file: string; cached?: boolean }>;
       reverseCancel(jobId: string): Promise<boolean>;
@@ -110,6 +114,8 @@ export const playable = (m: Media) => m.proxy || m.path;
 
 /** Faces found in part of a video: when, where (0..1 of the frame) and a fingerprint to tell people apart. */
 export interface FaceHit { t: number; box: [number, number, number, number]; score: number; emb: number[]; thumb: string }
+/** Shot search: CLIP numbers for frames of a video (one every `step` s) and a small picture of each. */
+export interface ShotScan { frames: { t: number; emb: number[] }[]; thumbs: string[]; thumb: [number, number]; step: number }
 export interface FaceScan { faces: FaceHit[]; width: number; height: number; step: number; thumb: number }
 
 export async function importPaths(paths: string[], opts: { addToTimeline?: boolean; at?: number; trackId?: string } = {}) {
