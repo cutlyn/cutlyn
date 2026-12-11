@@ -17,6 +17,7 @@ Tags: **AE** = an After Effects tool · **Alight** = beats Alight Motion · **Ca
 - Groups: combine layers into one that moves and takes effects together (like precomps). *AE, Alight*
 - Warp-style stabiliser for shaky footage. *Stability, AE*
 - Find a shot by describing it ("explosion", "close-up crying"). *AI*
+- Fade handles on the timeline: drag a clip's corner to fade sound (and picture) in or out for as long as you like, with the fade drawn on the clip. *CapCut*
 
 ## 1.3: Draw and animate
 - Shape layers: freehand and vector drawing, trim paths (lines that draw themselves), repeaters. *AE, Alight*
