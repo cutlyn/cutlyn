@@ -12,6 +12,9 @@ import { cutoutSubject, canCutout } from "../ui/Cutout";
 import { upscaleClip, removeUpscale, upscalePlan, fmtWait } from "../ui/Upscale";
 import { scanAll, currentPeople, stepOf, facesSheet, addMoments, useCharacters } from "../ui/Characters";
 import { momentsOf, personIn } from "../engine/faces";
+import { stabilizeClip, removeStabilize, canStabilize } from "../ui/Stabilize";
+import { searchShots, useShots, shotsSheet } from "../ui/Shots";
+import type { ShotHit } from "../engine/shots";
 import { trackPoint, followTrack, addFollowingText, canTrack } from "../ui/Tracking";
 import { importFromLink } from "../ui/LinkImport";
 import { timelineOverview, contactSheet, reviewTimes, frameFindings } from "./review";
@@ -42,7 +45,7 @@ import { addTransitionSounds } from "../engine/sfx";
 import { timelineBeats } from "../engine/time";
 import { player } from "../engine/player";
 import { renderStill } from "../engine/exporter";
-import { copyEffects, pasteEffects, clearEffects, setSpeed, detachAudio, closeGaps } from "../ui/clipTools";
+import { copyEffects, pasteEffects, clearEffects, setSpeed, detachAudio, closeGaps, canGroup, groupClips, ungroup } from "../ui/clipTools";
 
 const st = () => useStore.getState();
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -89,7 +92,11 @@ function describeClip(c: Clip, p: Project) {
   if (c.text) o.text = { content: c.text.content, font: c.text.style.font, size: c.text.style.size, color: c.text.style.color, x: r2(c.text.style.x), y: r2(c.text.style.y), anim_in: c.text.anim.in, anim_out: c.text.anim.out, loop: c.text.anim.loop || "none" };
   if (c.shape) o.shape = { type: c.shape.type, color: c.shape.color, x: r2(c.shape.x), y: r2(c.shape.y), w: r2(c.shape.w), h: r2(c.shape.h) };
   if (c.transitionIn) o.transition_in = { id: c.transitionIn.type, duration: r2(c.transitionIn.duration) };
-  if (c.effects.length) o.effects = c.effects.map((e) => e.type);
+  if (c.effects.length) o.effects = c.effects.map((e) => (e.keys && Object.keys(e.keys).length ? `${e.type} (animated: ${Object.keys(e.keys).join(", ")})` : e.type));
+  if (c.mblur !== undefined) o.motion_blur = c.mblur;
+  if (c.kind === "group") o.group_layers = p.clips.filter((x) => x.groupId === c.id).map((x) => x.id);
+  if (c.groupId) o.in_group = c.groupId;
+  if (c.stable) o.stabilised = c.stable.strength === "tripod" ? "locked" : c.stable.strength;
   if (c.motions?.length) o.animations = c.motions.map((mo) => mo.name);
   if (c.look) o.look = c.look; if (Object.keys(c.adjust || {}).length) o.color_adjust = c.adjust;
   const mks = clipMasks(c);
@@ -198,8 +205,8 @@ export const TOOLS = [
   { name: "forget", description: "Delete a saved note about the user (by its number in the list you were shown, starting at 1).", input_schema: obj({ number: { type: "number" } }, ["number"]) },
   { name: "undo_my_changes", description: "Undo your own most recent edits in this request (steps = how many of your edit tool calls to take back, newest first). Use it when something you just did looks wrong in look_at_frame and is easier to take back than to fix.", input_schema: obj({ steps: { type: "number", description: "Default 1" } }) },
   { name: "add_camera", description: `Add a 3D camera layer (its own "Camera" track) for a stretch of time, like After Effects' camera. While it plays it changes how the 3D layers are seen: orbit, tilt, dolly and zoom with real perspective. By default it also makes the video, image, text and shape clips it covers 3D layers. Give depth with edit_clips z (text at z −0.2…−0.4 floats in front and shifts against the footage as the camera moves). Moves: ${CAMERA_MOVES.map((m) => `${m.id} (${m.hint})`).join("; ")}. Default: at the playhead, over the shot under it. Shape the move afterwards with set_keyframes on the camera clip (properties rotY = orbit, rotX = tilt, rotation = roll, z = dolly in, x/y = pan, scale = zoom).`, input_schema: obj({ move: { type: "string", enum: CAMERA_MOVES.map((m) => m.id) }, start: { type: "number" }, duration: { type: "number" }, make_3d: { type: "boolean", description: "Also make the clips under it 3D (default true)" } }) },
-  { name: "set_keyframes", description: "Animate one property of a clip with keyframes (replaces that property's keyframes; an empty list removes them). times are seconds from the clip's start. Properties: x, y (fractions of the frame), scale, rotation (degrees), opacity (0..1); 3D layers and cameras also rotX, rotY (degrees) and z (frame heights). ease (per key: the move that starts at it) is an easing id: " + EASES.map((e) => e.id).join(", ") + ".", input_schema: obj({ clip_id: { type: "string" }, property: { type: "string", enum: ["x", "y", "scale", "rotation", "opacity", "rotX", "rotY", "z"] }, keys: { type: "array", items: { type: "object", properties: { t: { type: "number" }, v: { type: "number" }, ease: { type: "string" } }, required: ["t", "v"] } } }, ["clip_id", "property", "keys"]) },
-  { name: "edit_clips", description: "Change timing, placement or audio of clips. Only the fields you give change.", input_schema: obj({ clip_ids: ids, start: { type: "number", description: "New start (seconds). With several clips, they keep their spacing relative to the first." }, duration: { type: "number" }, source_in: { type: "number" }, speed: { type: "number", description: "0.1..16; keeps the same source footage (clip length changes)" }, volume: { type: "number", description: "0..2" }, muted: { type: "boolean" }, fade_in: { type: "number" }, fade_out: { type: "number" }, x: { type: "number", description: "Horizontal offset, fraction of frame width (0 = centred)" }, y: { type: "number", description: "Vertical offset, fraction of frame height (down is positive)" }, scale: { type: "number" }, rotation: { type: "number", description: "Degrees" }, opacity: { type: "number", description: "0..1" }, three_d: { type: "boolean", description: "Make it a 3D layer (can tilt, turn and move in depth; a camera layer sees it in perspective)" }, rot_x: { type: "number", description: "3D tilt, degrees (+ = top edge away)" }, rot_y: { type: "number", description: "3D turn, degrees (+ = right edge away)" }, z: { type: "number", description: "3D depth in frame heights: − = closer/in front (bigger), + = further (smaller). For a camera: dolly in (+)" }, parent_id: { type: "string", description: "Parent clip id: this clip then moves, turns and scales with it ('' removes the parent)" }, track_id: { type: "string", description: "Move to another track of the same kind" }, speed_ramp: { type: "string", enum: ["none", "velocity", "rampDown", "smooth", "bullet", "freezeEnd"], description: "Ready-made ramps; for anything else use set_speed_curve" }, label: { type: "string" }, audio_role: { type: "string", enum: ["music", "voice", "none"], description: "For auto-ducking: voices make the music dip" } }, ["clip_ids"]) },
+  { name: "set_keyframes", description: "Animate one property of a clip with keyframes (replaces that property's keyframes; an empty list removes them). times are seconds from the clip's start. Properties: x, y (fractions of the frame), scale, rotation (degrees), opacity (0..1); 3D layers and cameras also rotX, rotY (degrees) and z (frame heights). Any effect setting too: 'effect:<n>:<setting>', n = the effect's number in the clip's effects list (1 = first), setting = one of its settings (list_presets effects shows them), e.g. 'effect:1:amount' to make a glow pulse or a blur ramp in. ease (per key: the move that starts at it) is an easing id: " + EASES.map((e) => e.id).join(", ") + ".", input_schema: obj({ clip_id: { type: "string" }, property: { type: "string", description: "x, y, scale, rotation, opacity, rotX, rotY, z, or effect:<n>:<setting>" }, keys: { type: "array", items: { type: "object", properties: { t: { type: "number" }, v: { type: "number" }, ease: { type: "string" } }, required: ["t", "v"] } } }, ["clip_id", "property", "keys"]) },
+  { name: "edit_clips", description: "Change timing, placement or audio of clips. Only the fields you give change.", input_schema: obj({ clip_ids: ids, start: { type: "number", description: "New start (seconds). With several clips, they keep their spacing relative to the first." }, duration: { type: "number" }, source_in: { type: "number" }, speed: { type: "number", description: "0.1..16; keeps the same source footage (clip length changes)" }, volume: { type: "number", description: "0..2" }, muted: { type: "boolean" }, motion_blur: { type: "number", description: "Motion blur on this clip when it moves, 0-3 (1 = natural); overrides the project setting" }, fade_in: { type: "number" }, fade_out: { type: "number" }, x: { type: "number", description: "Horizontal offset, fraction of frame width (0 = centred)" }, y: { type: "number", description: "Vertical offset, fraction of frame height (down is positive)" }, scale: { type: "number" }, rotation: { type: "number", description: "Degrees" }, opacity: { type: "number", description: "0..1" }, three_d: { type: "boolean", description: "Make it a 3D layer (can tilt, turn and move in depth; a camera layer sees it in perspective)" }, rot_x: { type: "number", description: "3D tilt, degrees (+ = top edge away)" }, rot_y: { type: "number", description: "3D turn, degrees (+ = right edge away)" }, z: { type: "number", description: "3D depth in frame heights: − = closer/in front (bigger), + = further (smaller). For a camera: dolly in (+)" }, parent_id: { type: "string", description: "Parent clip id: this clip then moves, turns and scales with it ('' removes the parent)" }, track_id: { type: "string", description: "Move to another track of the same kind" }, speed_ramp: { type: "string", enum: ["none", "velocity", "rampDown", "smooth", "bullet", "freezeEnd"], description: "Ready-made ramps; for anything else use set_speed_curve" }, label: { type: "string" }, audio_role: { type: "string", enum: ["music", "voice", "none"], description: "For auto-ducking: voices make the music dip" } }, ["clip_ids"]) },
   { name: "edit_text", description: "Change a text clip's words, style or animation.", input_schema: obj({ clip_id: { type: "string" }, text: { type: "string" }, style: { type: "object", description: "Same keys as add_text.style" }, animation: { type: "object", description: "Same keys as add_text.animation" } }, ["clip_id"]) },
   { name: "split_clips", description: "Cut clips in two at a time. With no clip_ids, every clip under that time is cut.", input_schema: obj({ time: { type: "number" }, clip_ids: ids }, ["time"]) },
   { name: "delete_clips", description: "Delete clips. ripple=true slides later clips on the same track left to close the hole.", input_schema: obj({ clip_ids: ids, ripple: { type: "boolean" } }, ["clip_ids"]) },
@@ -224,6 +231,10 @@ export const TOOLS = [
   { name: "track_motion", description: "Motion-track a spot in a video clip (a chest, face, hand, logo, car) so other clips can move with it. x, y = where the spot is ON SCREEN as fractions of the frame (0,0 top-left) at timeline time `time` (default: the playhead if it is inside the clip, else the clip start). Pick a spot with texture/contrast, not flat sky or skin. Takes about a second per 10 s of clip. Returns lost_fraction (share of the clip where it lost the spot).", input_schema: obj({ clip_id: { type: "string" }, x: { type: "number" }, y: { type: "number" }, time: { type: "number" } }, ["clip_id", "x", "y"]) },
   { name: "follow_track", description: "Make a clip (text, shape, image, video) move with another clip's motion-tracked spot, keeping its current position as its place relative to the spot. target_clip_id null stops following. With add_text, adds a new text clip on the tracked spot that follows it (target_clip_id = the tracked video clip; clip_id not needed), e.g. lyrics stuck to a person's chest.", input_schema: obj({ clip_id: { type: "string" }, target_clip_id: { type: ["string", "null"] }, add_text: { type: "string" } }, []) },
   { name: "upscale_clip", description: "AI upscale: redraw a blurry low-resolution video clip (under ~1000p, e.g. 360p/480p/720p downloads) sharper at up to 1080p, with a model that runs on this computer. Slow: about 1.5 s per frame of 360p (a 2 s clip takes about a minute and a half), so only do it when asked or when a clip is clearly low-res. off: true goes back to the original.", input_schema: obj({ clip_id: { type: "string" }, off: { type: "boolean" } }, ["clip_id"]) },
+  { name: "group_clips", description: "Group layers into one (like a pre-comp): the group gets its own transform, effects, motion, look, mask and transition, applied to all its layers together; moving the group in time moves them all. Members keep their own settings. Returns the group clip id.", input_schema: obj({ clip_ids: ids, name: { type: "string" } }, ["clip_ids"]) },
+  { name: "ungroup", description: "Undo a group: its layers go back to being separate (the group's own transform/effects are dropped).", input_schema: obj({ group_id: { type: "string" } }, ["group_id"]) },
+  { name: "stabilize_clip", description: "Steady shaky handheld footage (on this computer, a few seconds for a short clip). strength: light (small jitters, keeps the camera's own moves), medium (default, smooth handheld), strong (gimbal-smooth), locked (holds the camera still like a tripod). Zooms in slightly to hide moving edges. off: true goes back to the original.", input_schema: obj({ clip_id: { type: "string" }, strength: { type: "string", enum: ["light", "medium", "strong", "locked"] }, off: { type: "boolean" } }, ["clip_id"]) },
+  { name: "find_shot", description: "Find shots by describing them, in every video in the project ('an explosion', 'a close-up of a crying face', 'a car at night', 'someone in a red cape'). An AI model on this computer (CLIP) looks at a frame every second (fast: a 1-minute video takes ~2 s the first time). Returns the best moments, best first, with an IMAGE of numbered thumbnails — look at it to check they really match before using them; CLIP can't recognise who someone is (use find_character for people). add: put the results with these numbers on the timeline one after another (at 'at' seconds, or the end of the main video track).", input_schema: obj({ description: { type: "string" }, max_results: { type: "number", description: "1-24, default 8" }, add: { type: "array", items: { type: "number" } }, at: { type: "number" } }, ["description"]) },
   { name: "find_character", description: "Character finder: finds the faces in every video in the project (on this computer, fast: a 1-minute trailer takes ~5 s), groups them into people and lists the moments each person is on screen. action 'list' (default) returns the people with their shots and an IMAGE of numbered faces (#1, #2…) — look at it to tell who is who. With clip_id it also says which person is most in that clip. action 'add' puts a person's shots on the timeline one after another (at the end of the main video track, or at 'at' seconds); person is the number from the list; max_shots and min_length (seconds) filter them. Use it for 'make an edit of <character>', 'find more shots of him/her'.", input_schema: obj({ action: { type: "string", enum: ["list", "add"] }, person: { type: "number" }, clip_id: { type: "string" }, max_shots: { type: "number" }, min_length: { type: "number" }, at: { type: "number" } }) },
   { name: "cutout_subject", description: "Cut the person/subject out of a video clip with an AI model that runs on this Mac (takes roughly 5x the clip's length). mode 'behind' (default) puts a cut-out copy on a 'Cutout' track drawn in front of the text tracks, so text sits BEHIND the person (adds a 'BEHIND' title if no text overlaps the clip; edit it afterwards). mode 'remove' makes the clip's own background transparent so the tracks below show through. Works best with clearly visible people.", input_schema: obj({ clip_id: { type: "string" }, mode: { type: "string", enum: ["behind", "remove"] } }, ["clip_id"]) },
   { name: "separate_voice", description: "Split a video or audio clip's sound into the voice (dialogue, vocals) and the music/everything else with an AI model that runs on this Mac. Takes about as long as the audio itself. mode 'split' puts both on their own audio tracks, 'voice' keeps only the voice (e.g. a movie line without the score), 'music' removes the voice (e.g. an instrumental). The original clip is muted, not deleted.", input_schema: obj({ clip_id: { type: "string" }, mode: { type: "string", enum: ["split", "voice", "music"] } }, ["clip_id"]) },
@@ -238,7 +249,7 @@ export const TOOLS = [
   { name: "close_gaps", description: "Slide clips left to remove empty gaps, on the given tracks or all tracks.", input_schema: obj({ track_ids: { type: "array", items: { type: "string" } } }) },
   { name: "add_track", description: "Add a new track.", input_schema: obj({ kind: { type: "string", enum: ["video", "text", "audio"] } }, ["kind"]) },
   { name: "edit_track", description: "Rename, mute, hide or lock a track.", input_schema: obj({ track_id: { type: "string" }, name: { type: "string" }, muted: { type: "boolean" }, hidden: { type: "boolean" }, locked: { type: "boolean" } }, ["track_id"]) },
-  { name: "set_project", description: "Change project settings.", input_schema: obj({ name: { type: "string" }, format: { type: "string", enum: ["9:16", "16:9", "1:1", "4:5"] }, fps: { type: "number", enum: [24, 25, 30, 60] }, background: { type: "string" }, light_3d: { type: "number", description: "How much 3D cards darken as they turn from the camera, 0-1 (default 0.6, 0 = off)" }, auto_ducking: { type: "boolean", description: "Music gets quieter while voices/dialogue are heard (video clips' sound and separated vocals count as voices; a clip's audio_role can override)" }, ducking_db: { type: "number", description: "How much quieter the music gets, 3-30 dB (default 12)" } }) },
+  { name: "set_project", description: "Change project settings.", input_schema: obj({ name: { type: "string" }, motion_blur: { type: "number", description: "Motion blur for everything that moves, 0-3 (1 = natural, like a 180° shutter; 0 = off). Clips can override it with edit_clips motion_blur." }, format: { type: "string", enum: ["9:16", "16:9", "1:1", "4:5"] }, fps: { type: "number", enum: [24, 25, 30, 60] }, background: { type: "string" }, light_3d: { type: "number", description: "How much 3D cards darken as they turn from the camera, 0-1 (default 0.6, 0 = off)" }, auto_ducking: { type: "boolean", description: "Music gets quieter while voices/dialogue are heard (video clips' sound and separated vocals count as voices; a clip's audio_role can override)" }, ducking_db: { type: "number", description: "How much quieter the music gets, 3-30 dB (default 12)" } }) },
   { name: "select_and_seek", description: "Select clips and/or move the playhead so the user sees what you mean.", input_schema: obj({ clip_ids: ids, time: { type: "number" } }) },
 ];
 
@@ -376,6 +387,7 @@ export async function runTool(name: string, input: any): Promise<ToolOutput> {
           if (input.track_id) c.trackId = input.track_id;
           if (input.speed_ramp) c.ramp = input.speed_ramp;
           if (typeof input.label === "string") c.label = input.label;
+          const mb = num(input.motion_blur, "motion_blur", 0, 3); if (mb !== undefined) c.mblur = mb;
         }
       });
       const p = st().project; return json({ updated: cs.map((c) => describeClip(p.clips.find((x) => x.id === c.id)!, p)) });
@@ -582,6 +594,24 @@ export async function runTool(name: string, input: any): Promise<ToolOutput> {
     }
     case "set_keyframes": {
       const c = st().project.clips.find((x) => x.id === input.clip_id) || fail(`No clip "${input.clip_id}"`);
+      const fx = /^effect:(\d+):([\w]+)$/.exec(String(input.property));
+      if (fx) {
+        const k = +fx[1] - 1, param = fx[2], e = c!.effects[k] || fail(`The clip has no effect #${fx[1]} (it has ${c!.effects.length})`);
+        if (typeof e.params[param] !== "number") fail(`"${e.type}" has no setting "${param}"; it has: ${Object.keys(e.params).join(", ")}`);
+        const raw = Array.isArray(input.keys) ? input.keys : fail("keys must be a list");
+        const list = raw.map((q: any) => {
+          const t = num(q.t, "t", 0, c!.duration + 1e-3), v = num(q.v, "v");
+          if (t === undefined || v === undefined) fail("Each key needs t and v");
+          if (q.ease && !EASES.some((x) => x.id === q.ease)) fail(`Unknown ease "${q.ease}"`);
+          return { t: t!, v: v!, ...(q.ease && q.ease !== "smooth" ? { e: String(q.ease) } : {}) };
+        }).sort((a: any, b: any) => a.t - b.t);
+        st().commit((p) => {
+          const x = p.clips.find((y) => y.id === c!.id)!.effects[k];
+          if (list.length) { x.keys = { ...x.keys, [param]: list }; }
+          else if (x.keys) { delete x.keys[param]; if (!Object.keys(x.keys).length) delete x.keys; }
+        });
+        return json({ clip_id: c!.id, effect: e.type, setting: param, keys: list.length });
+      }
       const prop = String(input.property) as keyof Clip["transform"];
       if (!["x", "y", "scale", "rotation", "opacity", "rotX", "rotY", "z"].includes(prop)) fail(`Unknown property "${prop}"`);
       const keys = Array.isArray(input.keys) ? input.keys : fail("keys must be a list");
@@ -642,6 +672,42 @@ export async function runTool(name: string, input: any): Promise<ToolOutput> {
       if (!plan.worth) fail(`That clip is already ${Math.round(plan.short)}p: sharp enough`);
       try { await upscaleClip(c.id); } catch (e: any) { fail(String(e?.message || e)); }
       return json({ ok: true, from: `${Math.round(plan.short)}p`, to: `${Math.round(Math.min(plan.outW, plan.outH))}p`, note: `took ${fmtWait(plan.seconds)}` });
+    }
+    case "group_clips": {
+      const cs = clipsById(input.clip_ids);
+      if (!canGroup(cs.map((c) => c.id))) fail("Those can't be grouped (pick two or more video, image, text or shape layers that aren't already in a group)");
+      const gid = groupClips(cs.map((c) => c.id), typeof input.name === "string" && input.name.trim() ? input.name.trim() : "Group") || fail("Couldn't group those");
+      return json({ group_id: gid, members: cs.length });
+    }
+    case "ungroup": {
+      const [g] = clipsById([input.group_id]);
+      if (g.kind !== "group") fail(`${g.id} isn't a group`);
+      ungroup(g.id); return json({ ok: true });
+    }
+    case "stabilize_clip": {
+      const [c] = clipsById([input.clip_id]);
+      if (input.off) { if (!c.stable) fail("That clip isn't stabilised"); removeStabilize(c.id); return json({ ok: true, now: "original video" }); }
+      const strength = input.strength === "locked" ? "tripod" : (["light", "medium", "strong"].includes(input.strength) ? input.strength : "medium");
+      if (c.stable?.strength === strength) return json({ ok: true, note: "Already stabilised like that" });
+      if (!canStabilize(c) && !c.stable) fail("Pick a video clip that has finished importing");
+      try { await stabilizeClip(c.id, strength); } catch (e: any) { fail(String(e?.message || e)); }
+      return json({ ok: true, strength: input.strength || "medium" });
+    }
+    case "find_shot": {
+      const q = String(input.description || "").trim() || fail("Describe the shot to find");
+      const n = Math.max(1, Math.min(24, Math.round(Number(input.max_results) || 8)));
+      let hits: ShotHit[];
+      try { hits = await searchShots(q, n); } catch (e: any) { fail(String(e?.message || e)); }
+      const errs = Object.values(useShots.getState().errors);
+      if (!hits!.length) fail(errs.length ? "Couldn't look through the videos: " + errs[0] : "No videos to search (import some videos first)");
+      const mediaName = (id: string) => st().project.media.find((m) => m.id === id)?.name || id;
+      if (Array.isArray(input.add) && input.add.length) {
+        const pick = input.add.map((k: any) => hits![Math.round(Number(k)) - 1] || fail(`There's no result #${k}`));
+        const ids = addMoments(pick, num(input.at, "at", 0));
+        return json({ added_clip_ids: ids, shots: pick.length });
+      }
+      return { text: JSON.stringify({ results: hits!.map((h, k) => ({ n: k + 1, file: mediaName(h.mediaId).slice(0, 50), from: +h.start.toFixed(2), to: +h.end.toFixed(2), match: +h.score.toFixed(3) })),
+        note: "Best first. The image shows each result's frame with its number; check they match. Match scores above ~0.28 are usually right; below ~0.22 are weak. Use add: [numbers] to put them on the timeline." }), image: await shotsSheet(hits!) };
     }
     case "find_character": {
       await scanAll(true);
@@ -775,6 +841,7 @@ export async function runTool(name: string, input: any): Promise<ToolOutput> {
         if (input.name) p.name = String(input.name);
         if (input.format) { const f = F[input.format] || fail("Unknown format"); p.width = f[0]; p.height = f[1]; }
         if (input.fps) p.fps = input.fps; if (input.background) p.background = String(input.background);
+        if (input.motion_blur !== undefined) p.mblur = Math.max(0, Math.min(3, Number(input.motion_blur) || 0));
         if (input.light_3d !== undefined) p.light3d = Math.max(0, Math.min(1, Number(input.light_3d) || 0));
         if (input.auto_ducking !== undefined || input.ducking_db !== undefined) {
           p.duck = { on: false, amount: 12, ...p.duck };
@@ -848,6 +915,10 @@ export function toolLabel(name: string, input: any): string {
     case "edit_overlay": return "Changed the overlay";
     case "follow_track": return input.add_text ? "Added text that follows" : input.target_clip_id ? "Made it follow the tracked spot" : "Stopped following";
     case "upscale_clip": return input?.off ? "Went back to the original video" : "Made a clip sharper";
+    case "group_clips": return "Grouped layers";
+    case "ungroup": return "Ungrouped";
+    case "stabilize_clip": return input?.off ? "Went back to the original video" : "Steadied a clip";
+    case "find_shot": return input?.add?.length ? "Added shots" : `Looked for “${String(input?.description || "").slice(0, 40)}”`;
     case "find_character": return input?.action === "add" ? "Added a character's shots" : "Looked for the people in your videos";
     case "cutout_subject": return input.mode === "remove" ? "Removed the background" : "Put text behind the subject";
     case "separate_voice": return input.mode === "voice" ? "Kept only the voice" : input.mode === "music" ? "Removed the voice" : "Separated voice and music";

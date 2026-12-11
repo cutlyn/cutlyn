@@ -110,6 +110,19 @@ Building on Windows: `win.files` must exclude `node_modules/ffmpeg-static/ffmpeg
   and `find_character` (returns a numbered faces image). Test without a key against a local fake API via `ANTHROPIC_BASE_URL`.
 - Website: "Just added" section with code-drawn demos, update timeline (the `ROADMAP` list in its script, kept in step with `ROADMAP.md`), FAQ.
 
+## 1.2 Motion (added 2026-12-10, on the `next` branch until released)
+- **Effect keyframes** (`src/engine/keys.ts`): any numeric effect setting can be keyed (`EffectInst.keys`, prop ids
+  `fx:<uid>:<param>`), shown in the graph editor; splits carry the animation over (`splitKeys`).
+- **Motion blur**: `Project.mblur` / `Clip.mblur` (0-3, 1 = 180° shutter) scale the compositor's sample count and shutter.
+- **Groups** (`clipTools.ts` `groupClips`/`ungroup`, ⌘G / ⇧⌘G): a `kind: "group"` clip on its own track; members carry
+  `groupId` and are drawn into the group's buffer, which then draws like any layer (its transform, effects, mask…).
+- **Stabiliser** (`src/ui/Stabilize.tsx`, `electron/stabilize.cjs`): ffmpeg vidstab two-pass on the used range ± 1 s, cached in
+  `media-cache/stabilize`; swaps the clip onto the `.steady.mp4` (`clip.stable`, `Media.steadyOf`), "Off" restores it.
+- **Find a shot** (`src/ui/Shots.tsx`, `src/engine/shots.ts`, `electron/shots.cjs` + `clipper.cjs`, ⌥⌘D): CLIP ViT-B/32
+  (8-bit ONNX, `models/clip-*.onnx` + `clip-tokenizer.json`, pure-JS tokenizer) embeds a frame a second, cached in
+  `media-cache/shots`; searches rank frames by cosine and join neighbours into moments. ~2 s per minute of video.
+- Assistant: `find_shot`, `stabilize_clip`, `group_clips`/`ungroup`, `set_keyframes` with `effect:<n>:<setting>`, `motion_blur`.
+
 ## Testing
 - Self-tests: `CUTLYN_SELFTEST=<path to a test module>` (exports `async (win, app) => {}`) and
   `CUTLYN_USERDATA=<a scratch folder>`, then `npx electron .`. See the top and bottom of `electron/main.cjs`.

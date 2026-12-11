@@ -82,6 +82,25 @@ function thumbUrl(h: ShotHit) {
   }
   return url;
 }
+/** The results as one numbered picture, for the assistant to look at. */
+export function shotsSheet(hits: ShotHit[]) {
+  const n = Math.min(hits.length, 24), cols = Math.min(4, n), rows = Math.ceil(n / cols), w = 192, h = 108, pad = 20;
+  const cv = document.createElement("canvas"); cv.width = cols * w; cv.height = rows * (h + pad);
+  const ctx = cv.getContext("2d")!; ctx.fillStyle = "#111"; ctx.fillRect(0, 0, cv.width, cv.height);
+  return new Promise<string>((done) => {
+    let left = n;
+    hits.slice(0, n).forEach((hit, k) => {
+      const im = new Image();
+      im.onload = im.onerror = () => {
+        const x = (k % cols) * w, y = Math.floor(k / cols) * (h + pad);
+        try { ctx.drawImage(im, x + 3, y + 3, w - 6, h - 6); } catch {}
+        ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.fillText(`#${k + 1}`, x + w / 2, y + h + 15);
+        if (!--left) done(cv.toDataURL("image/jpeg", 0.85).split(",")[1]);
+      };
+      im.src = thumbUrl(hit);
+    });
+  });
+}
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 const IDEAS = ["an explosion", "a close-up of a face", "someone running", "a city at night", "a sword fight", "rain"];
 
