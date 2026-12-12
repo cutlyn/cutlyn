@@ -271,6 +271,14 @@ footer a:hover{color:var(--text)}
 .v-duck .row span{width:44px}
 .v-duck canvas{flex:1;height:38px}
 /* keyframe graph */
+.v-draw svg{position:absolute;inset:0;width:100%;height:100%}
+.v-draw .rough{fill:none;stroke:rgba(255,255,255,.35);stroke-width:2;stroke-dasharray:3 4}
+.v-draw .clean{fill:none;stroke:url(#dg);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px #7c5cff)}
+.v-txt{display:flex;align-items:center;justify-content:center;font:800 26px "Space Grotesk",Inter,sans-serif;letter-spacing:.06em;color:#fff}
+.v-txt span{display:inline-block;will-change:transform,opacity}
+.v-fx canvas{position:absolute;inset:0;width:100%;height:100%}
+.v-t3d{display:flex;align-items:center;justify-content:center;perspective:500px;background:radial-gradient(circle at 50% 120%,#2a1a5e,#0b0a14 70%)}
+.v-t3d .w{font:900 54px "Space Grotesk",Inter,sans-serif;color:#e9e6ff;transform-style:preserve-3d}
 .v-graph svg{position:absolute;inset:0;width:100%;height:100%}
 .v-graph .k{fill:#fff;stroke:#7c5cff;stroke-width:2}
 /* motion tracking */
@@ -385,7 +393,7 @@ footer a:hover{color:var(--text)}
         <a class="btn primary" href="#download" id="heroDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg><span>Download free</span></a>
         <a class="btn ghost" href="#features">See what it does</a>
       </div>
-      <div class="checks"><span>No account</span><span>No subscription</span><span>Open source</span></div>
+      <div class="checks"><span>No account</span><span>No subscription</span><span>No watermark</span></div>
     </div>
 
     <div class="mock" id="mock" aria-hidden="true">
@@ -471,28 +479,28 @@ footer a:hover{color:var(--text)}
 
 <section id="new">
   <div class="wrap">
-    <div class="reveal"><div class="eyebrow">Just added</div>
-    <h2><span class="scr" data-scr="New tools for">New tools for</span> <span class="grad">cleaner edits.</span></h2>
-    <p class="sub">Find every shot of a character, rescue blurry clips, drop in green-screen effects and keep movie lines clear over the music. The AI parts run on your own computer.</p></div>
+    <div class="reveal"><div class="eyebrow">New in 1.3</div>
+    <h2><span class="scr" data-scr="Draw and">Draw and</span> <span class="grad">animate.</span></h2>
+    <p class="sub">The biggest update yet: an After Effects-style layer timeline, drawing, text animators, particles, light effects, 3D text, 40+ new effects and transitions, and tracking that turns and scales.</p></div>
     <div class="new-grid">
       <div class="card reveal">
-        <div class="viz v-cf" id="vCf"><div class="faces"></div><div class="lane"></div></div>
-        <h3>Character finder <span class="badge-new">New</span></h3><p>Cutlyn looks through all your clips, groups the faces into people, and lists every shot of the one you pick. One click adds them all.</p></div>
+        <div class="viz v-draw" id="vDraw"><svg viewBox="0 0 300 130"><path class="rough"/><path class="clean"/></svg></div>
+        <h3>Draw anything <span class="badge-new">New</span></h3><p>Pen and brush right on the preview. Wobbly circles snap to perfect ones, and lines can draw themselves on, dash, taper and morph into other shapes.</p></div>
       <div class="card reveal">
-        <div class="viz v-up" id="vUp"><canvas class="hi"></canvas><canvas class="lo"></canvas><div class="div"></div><span class="lbl" style="left:8px">360p</span><span class="lbl" style="right:8px">1080p</span></div>
-        <h3>AI upscale <span class="badge-new">New</span></h3><p>Got a blurry 360p clip? An AI model redraws it at 1080p with crisper edges and faces. It runs on your computer.</p></div>
+        <div class="viz v-txt" id="vTxt"></div>
+        <h3>Text animators <span class="badge-new">New</span></h3><p>Animate text letter by letter, word by word or line by line: rise, scramble, spin, blur, colour. Or send it along an arc, a wave or a shape you drew.</p></div>
       <div class="card reveal">
-        <div class="viz v-gs" id="vGs"><div class="stars"></div><div class="sun"></div><div class="green"></div><div class="who"></div><div class="edge"></div></div>
-        <h3>Green screen <span class="badge-new">New</span></h3><p>Remove a green or blue background in one click. It comes with soft edges and no green glow, so overlays, lightning and portals sit right in your shot.</p></div>
-      <div class="card reveal">
-        <div class="viz v-duck" id="vDuck"><div class="row"><span>Voice</span><canvas></canvas></div><div class="row"><span>Music</span><canvas></canvas></div></div>
-        <h3>Auto-ducking <span class="badge-new">New</span></h3><p>The song dips while someone talks and comes back up when they stop, so every movie line stays clear.</p></div>
+        <div class="viz v-fx" id="vFx"><canvas></canvas></div>
+        <h3>Particles and light <span class="badge-new">New</span></h3><p>Sparks, embers, snow and ash, deep glow, lens flares, light rays, neon light streaks and energy strands, plus one-click style packs.</p></div>
       <div class="card reveal">
         <div class="viz v-graph" id="vGraph"><svg viewBox="0 0 300 130" preserveAspectRatio="none"></svg></div>
-        <h3>Keyframe graph</h3><p>Shape every move with curves, like in After Effects: drag the keys, choose an easing and see exactly how it moves.</p></div>
+        <h3>Keyframe tools <span class="badge-new">New</span></h3><p>Select many keys, copy them between layers, easy ease with F9, a speed graph, and motion paths you can bend right on the preview.</p></div>
       <div class="card reveal">
         <div class="viz v-track" id="vTrack"><svg></svg><div class="obj"></div><div class="box"></div><div class="txt">✦ HIM</div></div>
-        <h3>Pick-what-to-track</h3><p>Draw a box around anything and text or stickers stick to it as it moves. If the tracking drifts, fix it from that point.</p></div>
+        <h3>Tracking v2 <span class="badge-new">New</span></h3><p>Tracking now follows turning and zooming too, so text, stickers and masks spin and grow with whatever you pinned them to.</p></div>
+      <div class="card reveal">
+        <div class="viz v-t3d" id="vT3d"><div class="w">CUT</div></div>
+        <h3>3D text <span class="badge-new">New</span></h3><p>Real depth with bevelled edges, lights and four materials (chrome, gold, glass, matte). Turn it in 3D with keyframes.</p></div>
     </div>
   </div>
 </section>
@@ -514,7 +522,7 @@ footer a:hover{color:var(--text)}
   <div class="wrap">
     <div class="reveal"><div class="eyebrow">Actually free</div>
     <h2>No catch. <span class="grad">No watermark.</span></h2>
-    <p class="sub">No sign-up, no subscription, no locked "Pro" features, no ads. Your clips never leave your computer. The code is open on GitHub.</p></div>
+    <p class="sub">No sign-up, no subscription, no locked "Pro" features, no ads. Your clips never leave your computer.</p></div>
     <div class="free">
       <div class="reveal"><b class="grad" data-count="0">$0</b><span>forever, for everything</span></div>
       <div class="reveal"><b class="grad">4K</b><span>exports at up to 60 fps, no watermark</span></div>
@@ -542,7 +550,7 @@ footer a:hover{color:var(--text)}
     <div class="reveal" style="text-align:center"><div class="eyebrow">Questions</div>
     <h2>Good to <span class="grad">know.</span></h2></div>
     <div class="faq reveal">
-      <details><summary>Is it really free?</summary><div class="a">Yes. Every feature is free with no watermark, no trial and no account. Cutlyn is open source, so anyone can check the code on GitHub.</div></details>
+      <details><summary>Is it really free?</summary><div class="a">Yes. Every feature is free with no watermark, no trial and no account. The code of versions 1.0 to 1.2 is open source on GitHub.</div></details>
       <details><summary>Do my clips get uploaded anywhere?</summary><div class="a">No. Editing, exporting, beat detection, captions, voice split, upscaling, cutouts and the character finder all run on your computer. The only exception is the AI assistant: if you turn it on with your own Claude key, your requests and preview frames go to Claude so it can help.</div></details>
       <details><summary>Will it run on my computer?</summary><div class="a">Macs with macOS 12 or newer (Apple silicon or Intel), and 64-bit Windows 10 or 11. On computers with 4–6 GB of memory, Cutlyn switches to a lighter mode by itself so it stays smooth.</div></details>
       <details><summary>What do I need for the AI assistant?</summary><div class="a">An Anthropic API key, which you paste in once. Cutlyn stores it encrypted on your computer. Everything else in Cutlyn works without it.</div></details>
@@ -587,7 +595,7 @@ footer a:hover{color:var(--text)}
 
 <footer><div class="wrap">
   <a class="brand" href="#"><img src="assets/icon.png" alt="">Cutlyn</a>
-  <span>Free and open source.</span>
+  <span>Free, no watermark.</span>
   <div class="links"><a href="#" data-gh>GitHub</a><a href="#" data-gh-path="/releases">Releases</a><a href="#" data-gh-path="/issues">Report a problem</a></div>
 </div></footer>
 
@@ -750,8 +758,8 @@ const ROADMAP = [
   { v: "1.0", name: "The start", st: "done", items: [["Beat sync, lyric cuts and music-reactive effects", "Alight CapCut"], ["Masks, 3D layers, camera moves and speed curves", "AE Alight"], ["Colour match, captions, voice split, link import", "AI"], ["The editing assistant", "AI"]] },
   { v: "1.1", name: "Smarter footage", st: "done", items: [["Character finder: every shot of a person", "AI"], ["AI upscale for blurry clips", "AI"], ["Green screen", "AE CapCut"], ["Auto-ducking", "CapCut"], ["Intel Macs and a 4 GB memory mode", "Stability"]] },
   { v: "1.2", name: "Motion", st: "done", items: [["Keyframe any effect setting, with the graph editor", "Alight AE"], ["Motion blur on any clip or text", "AE"], ["Groups: animate layers together", "AE Alight"], ["Stabiliser for shaky footage", "Stability AE"], ["Find a shot by describing it", "AI"], ["Fade handles on the timeline, any length", "CapCut"]] },
-  { v: "1.3", name: "Draw and animate", st: "next", items: [["After Effects-style layer timeline with property rows", "AE"], ["Motion paths and keyframe tools", "AE"], ["Shape layers, trim paths, repeaters and shape morphing", "AE Alight"], ["Freehand drawing with smart cleanup", "Alight AI"], ["Text animators and text on a path", "AE Alight"], ["Subject outline and image to shapes", "AI"], ["Tracking that follows rotation and scale", "AE"], ["30+ new effects and transitions", "Alight CapCut"], ["Copy an edit's style from a TikTok link", "AI"], ["Particles, deep glow, lens flares and light rays", "AE"], ["Audio visualisers and 3D text", "AE Alight"], ["Fast timeline with hundreds of layers, undo history", "Stability"]] },
-  { v: "1.4", name: "AI tools", items: [["Drop finder with an automatic build-up", "AI"], ["AI slow-mo with new in-between frames", "AI AE"], ["3D photo: camera moves from a still image", "AI"], ["Long crash and slowdown testing", "Stability"]] },
+  { v: "1.3", name: "Draw and animate", st: "done", items: [["After Effects-style layer timeline with property rows", "AE"], ["Motion paths and keyframe tools", "AE"], ["Shape layers, trim paths, repeaters and shape morphing", "AE Alight"], ["Freehand drawing with smart cleanup", "Alight AI"], ["Text animators and text on a path", "AE Alight"], ["Subject outline and image to shapes", "AI"], ["Tracking that follows rotation and scale", "AE"], ["30+ new effects and transitions", "Alight CapCut"], ["Copy an edit's style from a TikTok link", "AI"], ["Particles, deep glow, lens flares and light rays", "AE"], ["Audio visualisers and 3D text", "AE Alight"], ["Fast timeline with hundreds of layers, undo history", "Stability"]] },
+  { v: "1.4", name: "AI tools", st: "next", items: [["Drop finder with an automatic build-up", "AI"], ["AI slow-mo with new in-between frames", "AI AE"], ["3D photo: camera moves from a still image", "AI"], ["Long crash and slowdown testing", "Stability"]] },
   { v: "1.5", name: "Make and share", items: [["Save your own presets and share packs", "Alight"], ["Make templates with editable text and clips", "AE CapCut"], ["Pitch shift, loop maker and hook checker", "CapCut"], ["A full first draft from your clips and song", "AI"], ["Auto-save, crash recovery, resumable exports", "Stability"]] },
   { v: "1.6", name: "AI kit, on your computer", items: [["Text-to-speech voices and voice changer", "CapCut AI"], ["Auto reframe wide videos to 9:16", "CapCut AI"], ["Remove an object or person from a shot", "AE AI"], ["Translate captions", "CapCut AI"], ["Long video → best short moments", "CapCut AI"]] },
   { v: "1.7", name: "Edit kit", items: [["Energy and lightning strokes", "AE"], ["Echo trails and choppy anime frame rate", "AE"], ["Zoom, radial and lens blurs", "AE"], ["Warps: liquify, turbulence, wave", "AE"], ["Light sweeps over text", "AE Alight"], ["Film looks: VHS, grain, light leaks", "CapCut Alight"], ["Animated noise backgrounds", "AE"], ["Fan-edit colour grade packs", "CapCut Alight"]] },
@@ -809,53 +817,39 @@ if (!reduce && matchMedia("(pointer:fine)").matches) document.querySelectorAll("
   b.addEventListener("pointerleave", () => b.style.transform = "");
 });
 
-// ---- "just added" demos (all drawn here: no real footage) ----
-const vGs = document.getElementById("vGs");
-const vUp = document.getElementById("vUp"), upHi = vUp.querySelector(".hi"), upLo = vUp.querySelector(".lo"), upDiv = vUp.querySelector(".div");
-function drawScene(c, w, h) { // a little skyline at dusk, the "clip" for the upscale demo
-  const x = c.getContext("2d"); c.width = w; c.height = h;
-  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#1a1050"); g.addColorStop(.6, "#c2407a"); g.addColorStop(1, "#ffb05a"); x.fillStyle = g; x.fillRect(0, 0, w, h);
-  x.fillStyle = "#ffe3a1"; x.beginPath(); x.arc(w * .7, h * .62, h * .16, 0, 7); x.fill();
-  for (let i = 0; i < 14; i++) { const bw = w / 14, bh = h * (.25 + .45 * rnd(i + 3)); x.fillStyle = "#0b0820"; x.fillRect(i * bw, h - bh, bw - Math.max(1, w / 300), bh);
-    x.fillStyle = "#ffd36b"; for (let k = 0; k < 6; k++) if (rnd(i * 9 + k) > .55) x.fillRect(i * bw + bw * .25 + (k % 2) * bw * .3, h - bh + 6 + Math.floor(k / 2) * h * .08, Math.max(1, bw * .14), Math.max(1, h * .03)); }
-  x.font = `700 ${Math.round(h * .17)}px Space Grotesk, sans-serif`; x.fillStyle = "#fff"; x.textAlign = "center"; x.fillText("CITY NIGHTS", w / 2, h * .3);
-}
-function sizeUp() { const r = vUp.getBoundingClientRect(); drawScene(upHi, Math.round(r.width * (devicePixelRatio || 1)), Math.round(r.height * (devicePixelRatio || 1))); drawScene(upLo, Math.round(r.width / 7), Math.round(r.height / 7)); }
-sizeUp(); addEventListener("resize", sizeUp);
-const vCf = document.getElementById("vCf"), cfFaces = vCf.querySelector(".faces"), cfLane = vCf.querySelector(".lane");
-const FACE = ["#ffb27a", "#c68a5e", "#f2c9a0", "#8d5a3c", "#ffd1b0", "#a8714c"];
-FACE.forEach(c => { const d = document.createElement("div"); d.className = "f"; d.style.setProperty("--fc", c); cfFaces.appendChild(d); });
-const cfEls = [...cfFaces.children], cfShots = [[2, 10], [16, 9], [31, 14], [52, 8], [66, 12], [83, 11]];
-cfShots.forEach(([l, w]) => { const i = document.createElement("i"); i.style.left = l + "%"; i.style.width = w + "%"; cfLane.appendChild(i); });
-const cfBars = [...cfLane.children];
-const vDuck = document.getElementById("vDuck"), [dVoice, dMusic] = vDuck.querySelectorAll("canvas");
-const talkAt = (u) => (u > .22 && u < .48) || (u > .62 && u < .8);  // where someone talks, as a fraction of the loop
+// ---- "new in 1.3" demos (all drawn here: no real footage) ----
+const vDraw = document.getElementById("vDraw").querySelector("svg"), dRough = vDraw.querySelector(".rough"), dClean = vDraw.querySelector(".clean");
+vDraw.insertAdjacentHTML("afterbegin", '<defs><linearGradient id="dg"><stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#3ec5ff"/></linearGradient></defs>');
+{ let d = ""; for (let i = 0; i <= 64; i++) { const a = i / 64 * 6.4, r = 44 + 7 * Math.sin(a * 3 + 1) + 4 * Math.sin(a * 7); d += (i ? " L" : "M") + (150 + Math.cos(a) * r * 1.15).toFixed(1) + " " + (65 + Math.sin(a) * r * .95).toFixed(1); }
+  dRough.setAttribute("d", d); dClean.setAttribute("d", "M150 17 A48 48 0 1 1 149.9 17"); }
+const dLen = dClean.getTotalLength(); dClean.style.strokeDasharray = dLen;
+const vTxt = document.getElementById("vTxt"); "ANIMATE".split("").forEach(c => { const e = document.createElement("span"); e.textContent = c; vTxt.appendChild(e); });
+const txEls = [...vTxt.children];
+const vFx = document.getElementById("vFx").querySelector("canvas");
+const vT3d = document.getElementById("vT3d").querySelector(".w");
+{ let sh = ""; for (let i = 1; i <= 14; i++) sh += (i > 1 ? "," : "") + `0 ${i}px 0 hsl(${255 - i * 3} 60% ${46 - i * 2}%)`; vT3d.style.textShadow = sh + ", 0 18px 24px rgba(0,0,0,.6)"; }
 const vGraph = document.getElementById("vGraph").querySelector("svg");
 const vTrack = document.getElementById("vTrack"), tObj = vTrack.querySelector(".obj"), tBox = vTrack.querySelector(".box"), tTxt = vTrack.querySelector(".txt"), tSvg = vTrack.querySelector("svg");
 const trail = [];
 function demo(t) {
-  // green screen: the green wipes off, holds, comes back
-  const gsU = (t % 5) / 5, wipe = gsU < .35 ? gsU / .35 : gsU < .75 ? 1 : 1 - (gsU - .75) / .25;
-  const e = wipe < .5 ? 2 * wipe * wipe : 1 - Math.pow(-2 * wipe + 2, 2) / 2;
-  vGs.style.setProperty("--wipe", (e * 100).toFixed(1) + "%");
-  // upscale: the divider sweeps back and forth
-  const up = .5 + .42 * Math.sin(t * .9); upLo.style.clipPath = `inset(0 ${(100 - up * 100).toFixed(1)}% 0 0)`; upDiv.style.left = (up * 100).toFixed(1) + "%";
-  // character finder: scan the faces, pick one, its shots pop onto the timeline
-  const cf = t % 6, si = Math.floor(cf / .35);
-  cfEls.forEach((f, i) => { f.classList.toggle("scan", cf < 2.1 && si % 6 === i); f.classList.toggle("hit", cf >= 2.1 && i === 3); f.classList.toggle("dim", cf >= 2.1 && i !== 3); });
-  cfBars.forEach((b, i) => b.classList.toggle("on", cf >= 2.4 + i * .3 && cf < 5.6));
-  // ducking: voice blobs, the music level dips under them
-  const dpr = devicePixelRatio || 1;
-  for (const [c, voice] of [[dVoice, true], [dMusic, false]]) {
-    const r = c.getBoundingClientRect(); if (c.width !== Math.round(r.width * dpr)) { c.width = r.width * dpr; c.height = r.height * dpr; }
-    const x = c.getContext("2d"), W = c.width, H = c.height, n = Math.floor(W / (4 * dpr)), off = (t * .12) % 1; x.clearRect(0, 0, W, H);
-    for (let i = 0; i < n; i++) {
-      const u = (i / n + off) % 1; let a;
-      if (voice) a = talkAt(u) ? .25 + .7 * Math.abs(Math.sin(u * 90 + i)) * (.5 + .5 * rnd(i)) : .03;
-      else { let d = 0; for (let k = -6; k <= 6; k++) d = Math.max(d, talkAt((u + k * .006 + 1) % 1) ? 1 : 0); a = (.45 + .4 * Math.exp(-((u * 32) % 1) * 4)) * (d ? .32 : 1); }
-      x.fillStyle = voice ? "#ff4fd8" : (a < .4 ? "#3ec5ff" : "#7c5cff"); const h = a * H; x.fillRect(i * 4 * dpr, (H - h) / 2, 2.5 * dpr, h);
-    }
-  }
+  // drawing: a rough stroke, then the clean circle draws itself on
+  const du = (t % 4) / 4; dRough.style.opacity = du < .25 ? 1 : Math.max(0, 1 - (du - .25) * 4);
+  dClean.style.strokeDashoffset = du < .25 ? dLen : du < .65 ? dLen * (1 - (du - .25) / .4) : 0; dClean.style.opacity = du > .92 ? (1 - du) / .08 : 1;
+  // text animator: letters rise in one after another, hold, scatter out
+  const tu = t % 3.2;
+  txEls.forEach((e, i) => { const a = Math.min(1, Math.max(0, (tu - i * .09) / .35)), o = Math.min(1, Math.max(0, (tu - 2.4 - i * .05) / .3)), ea = 1 - Math.pow(1 - a, 3);
+    e.style.transform = `translateY(${(1 - ea) * 26 - o * 30 * (i % 2 ? 1 : -1)}px) scale(${.6 + .4 * ea}) rotate(${o * (i - 3) * 25}deg)`; e.style.opacity = ea * (1 - o);
+    e.style.color = a < 1 ? "#3ec5ff" : "#fff"; });
+  // particles and light: rising sparks and a light streak sweeping across
+  const dpr = devicePixelRatio || 1, fr = vFx.getBoundingClientRect();
+  if (vFx.width !== Math.round(fr.width * dpr)) { vFx.width = fr.width * dpr; vFx.height = fr.height * dpr; }
+  { const x = vFx.getContext("2d"), W = vFx.width, H = vFx.height; x.fillStyle = "#0b0a14"; x.fillRect(0, 0, W, H); x.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 70; i++) { const life = 1.6 + rnd(i) * 1.2, u = ((t + rnd(i + 9) * life) % life) / life, px = W * (.5 + (rnd(i + 3) - .5) * .5 + (rnd(i + 5) - .5) * u * .9), py = H * (1.02 - u * (.7 + .5 * rnd(i + 7)) + u * u * .35);
+      const a = Math.sin(u * 3.14), r = (1 + 2.2 * rnd(i + 1)) * dpr; const g = x.createRadialGradient(px, py, 0, px, py, r * 4); g.addColorStop(0, `rgba(255,${190 + 60 * rnd(i)|0},120,${a})`); g.addColorStop(1, "rgba(255,120,40,0)"); x.fillStyle = g; x.fillRect(px - r * 4, py - r * 4, r * 8, r * 8); }
+    const sw = ((t * .45) % 1.6) - .3, g2 = x.createLinearGradient(W * (sw - .2), 0, W * (sw + .2), H); g2.addColorStop(0, "rgba(124,92,255,0)"); g2.addColorStop(.5, "rgba(255,240,220,.55)"); g2.addColorStop(1, "rgba(62,197,255,0)");
+    x.fillStyle = g2; x.fillRect(0, 0, W, H); x.globalCompositeOperation = "source-over"; }
+  // 3D text: turns slowly
+  vT3d.style.transform = `rotateY(${Math.sin(t * .8) * 28}deg) rotateX(${12 + Math.sin(t * .6) * 8}deg)`;
   // keyframe graph: an eased curve with a dot riding it
   const k = (t % 3) / 3, ease = (q) => q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
   if (!vGraph.dataset.ok) { vGraph.dataset.ok = 1; let d = "M20 110";
@@ -866,9 +860,10 @@ function demo(t) {
       <circle class="k" cx="20" cy="110" r="5"/><circle class="k" cx="280" cy="20" r="5"/><circle cx="95" cy="110" r="3.5" fill="#ffd54a"/><circle cx="205" cy="20" r="3.5" fill="#ffd54a"/>
       <circle id="gDot" r="6" fill="#ff4fd8" style="filter:drop-shadow(0 0 6px #ff4fd8)"/>`; }
   const dot = vGraph.querySelector("#gDot"); dot.setAttribute("cx", 20 + k * 260); dot.setAttribute("cy", 110 - ease(k) * 90);
-  // tracking: an object wanders, the box and the text follow it, leaving a path
-  const r = vTrack.getBoundingClientRect(), ox = r.width * (.5 + .34 * Math.sin(t * 1.1)), oy = r.height * (.5 + .28 * Math.sin(t * 1.7 + 1));
-  tObj.style.transform = `translate(${ox - 13}px, ${oy - 13}px) rotate(${t * 40}deg)`; tBox.style.transform = `translate(${ox - 21}px, ${oy - 21}px)`; tTxt.style.transform = `translate(${ox + 26}px, ${oy - 34}px)`;
+  // tracking v2: the object wanders, turns and grows; the box and the text follow all three
+  const r = vTrack.getBoundingClientRect(), ox = r.width * (.5 + .34 * Math.sin(t * 1.1)), oy = r.height * (.5 + .28 * Math.sin(t * 1.7 + 1)), rot = Math.sin(t * .9) * 50, sc = 1 + .3 * Math.sin(t * .7);
+  tObj.style.transform = `translate(${ox - 13}px, ${oy - 13}px) rotate(${rot}deg) scale(${sc})`; tBox.style.transform = `translate(${ox - 21}px, ${oy - 21}px) rotate(${rot}deg) scale(${sc})`;
+  tTxt.style.transformOrigin = "-26px 34px"; tTxt.style.transform = `translate(${ox + 26}px, ${oy - 34}px) rotate(${rot}deg) scale(${sc})`;
   trail.push([ox, oy]); if (trail.length > 40) trail.shift();
   tSvg.innerHTML = `<polyline points="${trail.map(p => p.join(",")).join(" ")}" fill="none" stroke="rgba(60,255,158,.5)" stroke-width="2" stroke-dasharray="4 4"/>`;
 }

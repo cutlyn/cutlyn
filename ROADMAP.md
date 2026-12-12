@@ -12,8 +12,12 @@ Tags: **AE** = an After Effects tool · **Alight** = beats Alight Motion · **Ca
 - **1.1**: character finder, AI upscale, green screen, auto-ducking, live assistant replies, Intel Macs, 4 GB mode.
 - **1.2 Motion**: keyframe any effect setting, motion blur, groups, stabiliser, find a shot by describing it,
   CapCut-style fade handles on the timeline (any length).
+- **1.3 Draw and animate** (2026-12-12): layer timeline, keyframe tools, motion paths, drawing with smart cleanup, shape
+  trim paths / repeaters / morphing, text animators and text on a path, particles, deep glow, lens flares, light rays,
+  light streaks and energy strands, audio visualisers, 3D text, outline and image to shapes, Tracking v2, 40+ new
+  effects and transitions with one-click style packs, a fast timeline with hundreds of layers, undo history.
 
-## 1.3: Draw and animate (the big one)
+## 1.3: Draw and animate (released 2026-12-12)
 **Layer timeline**
 - After Effects-style layer timeline: one row per layer in drawing order, twirl-down property rows with their keyframes,
   layer switches (show, solo, lock, parent, blend, motion blur), trimmable layer bars, a work area. *AE*
@@ -46,7 +50,7 @@ Tags: **AE** = an After Effects tool · **Alight** = beats Alight Motion · **Ca
 - Tracking v2: follows rotation and scale, and masks can follow too. *AE*
 - A fast timeline with hundreds of layers, and an undo history list. *Stability*
 
-## 1.4: AI tools
+## 1.4: AI tools (next)
 - Drop finder with an automatic build-up into the drop. *AI*
 - AI slow-mo that makes new in-between frames (like Twixtor). *AI, AE*
 - 3D photo: parallax camera moves from a still image. *AI*
