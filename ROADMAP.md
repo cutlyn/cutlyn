@@ -31,6 +31,12 @@ Tags: **AE** = an After Effects tool · **Alight** = beats Alight Motion · **Ca
 - Text animators: letter-by-letter and word-by-word animation with offsets and randomness; text on a path. *AE, Alight*
 - 30+ new effects and transitions. *Alight, CapCut*
 
+**Pro effects** (moved in from 1.7)
+- Particles: sparks, dust, snow and embers, emitted from text, clips or the beat (like Particular). *AE*
+- Deep glow, lens flares, light rays, displacement maps. *AE*
+- Audio spectrum and waveform visualisers. *AE, CapCut*
+- 3D text with materials and lights. *AE, Alight*
+
 **AI**
 - Subject outline: a glowing or coloured outline that follows the person. *AI, CapCut*
 - Image to shapes: turn a logo or drawing into editable vector shapes. *AI, AE*
@@ -60,11 +66,16 @@ Tags: **AE** = an After Effects tool · **Alight** = beats Alight Motion · **Ca
 - Translate captions into other languages. *CapCut, AI*
 - Long video → best short moments. *CapCut, AI*
 
-## 1.7: Pro effects
-- Particles: sparks, dust, snow and embers, emitted from text, clips or the beat (like Particular). *AE*
-- Deep glow, lens flares, light rays, displacement maps. *AE*
-- Audio spectrum and waveform visualisers. *AE, CapCut*
-- 3D text with materials and lights. *AE, Alight*
+## 1.7: Edit kit
+The effects fan editors reach for most in After Effects plugins, built in.
+- Energy and lightning strokes: glowing lines, electric arcs and light trails along a path or a text outline (like Saber). *AE*
+- Echo and time effects: ghost trails, posterize time (choppy "anime" frame rate), frame blending. *AE*
+- Pro blurs: directional, radial and zoom blur, and lens blur with real bokeh. *AE*
+- Warps: liquify, turbulent displace and wave warp. *AE*
+- Light sweeps and shine across text and logos. *AE, Alight*
+- Film looks: VHS, film grain, dust and scratches, light leaks, made in code so they're sharp at any size. *CapCut, Alight*
+- Fractal noise and animated backgrounds: smoke, clouds and plasma, for backgrounds and mattes. *AE*
+- Colour grade packs: ready-made fan-edit looks (teal and orange, anime, dark, dreamy). *CapCut, Alight*
 
 ## 1.8: Tracking and compositing
 - Planar tracking: put a clip onto a moving screen, wall or sign (like Mocha). *AE*
