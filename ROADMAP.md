@@ -27,6 +27,12 @@ Tags: **AE** = an After Effects tool · **Alight** = beats Alight Motion · **Ca
   (touch controls, fits a small screen), as the first step to the Android app. *CapCut*
 - Auto-save with crash recovery; exports that pick up where they stopped. *Stability*
 
+**A much smarter assistant** *AI*
+- Knows what a good edit looks and feels like: a built-in fan-edit guide (pacing, hooks, build-ups and drops, when a
+  transition, an effect or a sound effect fits and when it's too much), tuned on real reference edits.
+- Sees your video: looks at the actual frames to pick the best shots, match moments to the music and judge the result.
+- Message it while it's working: add or change instructions mid-edit without stopping it.
+
 ## 1.6: Cutlyn on Android
 - The Cutlyn editor as an Android app, made from the browser version: a touch timeline, the preview on top, and settings
   that slide up from the bottom, like CapCut. *CapCut, Alight*
