@@ -17,23 +17,13 @@ Tags: **AE** = an After Effects tool · **Alight** = beats Alight Motion · **Ca
   tracking that turns and scales, undo history.
 - **1.4 AI tools**: drop finder with an automatic build-up, AI slow-mo (new in-between frames, like Twixtor), 3D photo,
   search everything / Tools panel / smart tips, and a long crash and slowdown sweep.
-
-## 1.5: Make and share
-- Save any animation or effect stack as your own preset; share packs. *Alight*
-- Make your own templates with editable text and clip slots (like Essential Graphics). *AE, CapCut*
-- Pitch shift without changing speed, loop maker, hook checker for the first second. *CapCut*
-- Full first draft from your clips and song. *AI*
-- Try Cutlyn in your browser: a free demo of the basic editor on the website, no install, built to work on a phone too
-  (touch controls, fits a small screen), as the first step to the Android app. *CapCut*
-- Auto-save with crash recovery; exports that pick up where they stopped. *Stability*
-
-**A much smarter assistant** *AI*
-- Knows what a good edit looks and feels like: a built-in fan-edit guide (pacing, hooks, build-ups and drops, when a
-  transition, an effect or a sound effect fits and when it's too much), tuned on real reference edits.
-- Sees your video: looks at the actual frames to pick the best shots, match moments to the music and judge the result.
-- Message it while it's working: add or change instructions mid-edit without stopping it.
+- **1.5 Make and share**: your own presets and templates (fill one with new clips and a new song), full first draft from
+  your clips and song, Cutlyn in your browser (works on a phone), pictures from the internet, AI background removal for
+  pictures, title cards and logos copied from a reference edit, and an assistant you can message while it works.
 
 ## 1.6: Cutlyn on Android
+- Moved from 1.5: pitch shift without changing speed, loop maker, hook checker for the first second. *CapCut*
+- Moved from 1.5: auto-save with crash recovery; exports that pick up where they stopped. *Stability*
 - The Cutlyn editor as an Android app, made from the browser version: a touch timeline, the preview on top, and settings
   that slide up from the bottom, like CapCut. *CapCut, Alight*
 - Import from the phone's gallery and export straight back to it; effects drawn on the phone's graphics chip. *Stability*

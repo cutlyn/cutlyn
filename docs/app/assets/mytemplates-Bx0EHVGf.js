@@ -1,0 +1,1 @@
+export{l as importTemplateText}from"./main-vQuRKf1r.js";
